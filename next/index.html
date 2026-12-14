@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0c1640">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MileMate">
+<title>MileMate</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<style>
+  :root{
+    --ink:#0c1330; --ink2:#39415f; --muted:#727a93; --line:#e2e5f0;
+    --bg:#eef1fc; --card:#fff; --cobalt:#2a4bff; --cobalt-d:#1c34d6; --lime:#b6f500;
+    --road:#0c1640; --good:#0a8f5b; --good-bg:#e3fbef; --warn:#b4540a; --warn-bg:#fff3e2;
+    --danger:#e0294e; --shadow:0 1px 2px rgba(12,22,64,.05),0 12px 30px rgba(42,75,255,.10);
+    --display:'Bricolage Grotesque',Georgia,serif;
+    --body:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--body);color:var(--ink);background:var(--bg);
+    background-image:radial-gradient(circle at 8% -8%,rgba(42,75,255,.16),transparent 42%),
+      radial-gradient(circle at 100% 2%,rgba(182,245,0,.20),transparent 38%);
+    background-attachment:fixed;-webkit-font-smoothing:antialiased;line-height:1.45;
+    padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+  h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.02em;margin:0}
+  button,input,select,textarea{font-family:var(--body)}
+  header{position:sticky;top:0;z-index:40;color:#fff;background:linear-gradient(120deg,#11225e,#0c1640);
+    padding:calc(env(safe-area-inset-top) + 12px) 0 12px;box-shadow:0 2px 18px rgba(12,22,64,.28)}
+  header .wrap{display:flex;align-items:center;gap:12px}
+  .badge{width:40px;height:40px;border-radius:12px;background:var(--lime);display:grid;place-items:center;
+    font-family:var(--display);font-weight:800;color:var(--road);font-size:17px;flex:none}
+  header h1{font-size:20px;line-height:1}
+  header .sub{font-size:12px;color:#9fb0ff;margin-top:2px;font-weight:500}
+  header .who{margin-left:auto;text-align:right;font-size:11.5px;color:#9fb0ff}
+  header .who b{display:block;color:#fff;font-size:13.5px}
+  main{padding-top:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+    padding:18px;margin-bottom:14px}
+  .card h2{font-size:17px;margin-bottom:4px}
+  .lead{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .small{font-size:12.5px;color:var(--muted)}
+  .eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:700;color:var(--cobalt)}
+  .row-split{display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .hide{display:none!important}
+  .view{display:none}.view.active{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* buttons */
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 18px;width:100%;
+    border-radius:14px;border:none;cursor:pointer;font-weight:700;font-size:15.5px;transition:transform .08s}
+  .btn:active{transform:scale(.98)}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:var(--lime);color:var(--road);box-shadow:0 5px 16px rgba(182,245,0,.38),inset 0 -2px 0 rgba(0,0,0,.10)}
+  .btn-blue{background:var(--cobalt);color:#fff;box-shadow:0 6px 16px rgba(42,75,255,.30)}
+  .btn-dark{background:var(--road);color:#fff}
+  .btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-danger{background:#fff;color:var(--danger);border:1.5px solid #f6c5d0}
+  .btn-sm{min-height:44px;font-size:13.5px;padding:0 14px;width:auto;border-radius:11px}
+  .btn-row{display:flex;gap:10px}.btn-row .btn{flex:1}
+  .link-btn{background:none;border:none;color:var(--cobalt);font-weight:700;font-size:13.5px;cursor:pointer;padding:8px 2px}
+  .gap{height:10px}
+
+  /* clock card */
+  .clock{background:linear-gradient(150deg,#3357ff 0%,#2540e6 48%,#0e1c66 100%);color:#fff;border:none;
+    box-shadow:0 14px 34px rgba(42,75,255,.34);text-align:center}
+  .clock .status{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.08em;color:#c5ceff}
+  .clock .dot{width:9px;height:9px;border-radius:50%;background:#7f8dd6}
+  .clock .dot.live{background:var(--lime);box-shadow:0 0 0 5px rgba(182,245,0,.22)}
+  .clock .timer{font-family:var(--display);font-weight:800;font-size:54px;line-height:1.05;margin:6px 0 2px;
+    font-variant-numeric:tabular-nums}
+  .clock .timer.idle{color:#93a2ee}
+  .clock .meta{font-size:13.5px;color:#d5dbff;min-height:38px;margin-bottom:14px}
+  .clock .meta b{color:#fff}
+  .bigbtn{height:68px;font-family:var(--display);font-size:20px;font-weight:800}
+  .bigbtn.stop{background:#fff;color:var(--danger);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  .clock .tip{font-size:12.5px;color:#d5dbff;margin-top:12px}
+  .clock .tip b{color:var(--lime)}
+
+  /* period card */
+  .pcard .range{font-family:var(--display);font-size:21px;font-weight:800;margin:4px 0 2px}
+  .pcard .line{font-size:13px;color:var(--ink2)}
+  .pcard .line b{color:var(--cobalt-d)}
+  .pcard .amt{font-family:var(--display);font-size:30px;font-weight:800;color:var(--cobalt-d)}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .pill{background:#f1f4ff;border:1px solid #dfe5ff;border-radius:999px;padding:6px 11px;font-size:12.5px;color:var(--ink2)}
+  .pill b{color:var(--ink)}
+
+  /* banners */
+  .banner{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px;margin-bottom:14px;
+    background:var(--warn-bg);border:1.5px solid #f3d5a6}
+  .banner.due{background:#fff;border:2px solid var(--cobalt);box-shadow:0 8px 22px rgba(42,75,255,.18)}
+  .banner.install{background:#fff;border:1.5px solid var(--line)}
+  .banner .em{font-size:24px;line-height:1.1}
+  .banner b{display:block;font-size:14.5px}
+  .banner p{margin:2px 0 10px;font-size:13px;color:var(--ink2)}
+  .banner .x{margin-left:auto;background:none;border:none;font-size:20px;color:var(--muted);cursor:pointer;padding:0 4px}
+
+  /* fields */
+  .field{margin-bottom:14px}
+  .field label,.lbl{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:6px}
+  .hint{font-weight:500;color:var(--muted);font-size:12px}
+  .input{width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;
+    color:var(--ink);background:#fff}
+  .input:focus{outline:none;border-color:var(--cobalt);box-shadow:0 0 0 3px rgba(42,75,255,.16)}
+  textarea.input{padding:12px 14px;min-height:62px}
+  .input.big{font-family:var(--display);font-weight:800;font-size:24px;min-height:60px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ig{position:relative}.ig .pre{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);
+    font-weight:800;font-family:var(--display);font-size:20px;pointer-events:none}
+  .ig .input{padding-left:34px}
+  .chk{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink2);margin:4px 0 14px;cursor:pointer}
+  .chk input{width:22px;height:22px;accent-color:var(--cobalt)}
+
+  /* choice lists */
+  .choices{display:grid;gap:8px;margin-bottom:14px}
+  .choice{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px;padding:9px 14px;
+    border:1.5px solid var(--line);background:#fff;border-radius:13px;cursor:pointer;font-size:15px;font-weight:700;color:var(--ink)}
+  .choice span{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+  .choice .ic{font-size:22px;flex:none}
+  .choice.on{border-color:var(--cobalt);background:#f1f4ff;box-shadow:0 0 0 3px rgba(42,75,255,.14)}
+  .toll-line{display:flex;gap:8px;margin-bottom:8px}
+  .toll-line .ig{flex:1}
+  .toll-line .x{flex:none;width:54px;border:1.5px solid var(--line);background:#fff;border-radius:12px;color:var(--danger);
+    font-size:22px;cursor:pointer}
+  .pay-live{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(120deg,#eef2ff,#f6ffe0);
+    border:1.5px solid #cdd7ff;border-radius:14px;padding:12px 14px;margin:6px 0 14px}
+  .pay-live .k{font-size:12.5px;font-weight:700;color:var(--cobalt)}
+  .pay-live .k span{display:block;font-weight:500;color:var(--muted);font-size:11.5px}
+  .pay-live .v{font-family:var(--display);font-weight:800;font-size:25px;color:var(--cobalt-d)}
+
+  /* entries */
+  .entry{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+  .entry:last-child{border-bottom:none}
+  .entry .d{flex:none;width:44px;text-align:center}
+  .entry .d b{font-family:var(--display);font-size:19px;display:block;line-height:1}
+  .entry .d span{font-size:10px;color:var(--muted);text-transform:uppercase}
+  .entry .info{flex:1;min-width:0;font-size:12.5px;color:var(--muted)}
+  .entry .info .l1{font-weight:700;color:var(--ink);font-size:14px}
+  .entry .amt{font-family:var(--display);font-weight:800;font-size:15px;text-align:right}
+  .entry .ed{background:none;border:none;color:var(--cobalt);font-weight:700;font-size:12.5px;cursor:pointer;padding:8px 0 8px 6px}
+  .flag{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--warn-bg);
+    color:var(--warn);text-transform:uppercase;letter-spacing:.03em;margin-left:4px}
+  .empty{text-align:center;padding:24px 12px;color:var(--muted);font-size:13.5px}
+
+  /* periods */
+  .prow{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+  .prow:last-child{border-bottom:none}
+  .prow .pm{flex:1;min-width:0}.prow .pm b{font-size:14.5px;display:block}.prow .pm span{font-size:12px;color:var(--muted)}
+  .prow .pa{text-align:right}.prow .pa b{font-family:var(--display);font-size:16px;display:block}
+  .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+  .tag.sent{background:var(--good-bg);color:var(--good)}
+  .tag.ready{background:#e6ebff;color:var(--cobalt-d)}
+  .tag.late{background:#ffe6ea;color:var(--danger)}
+  .tag.open{background:#f0f1f5;color:var(--muted)}
+  .sched{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .sched:last-child{border-bottom:none}.sched b{font-weight:700}.sched span{color:var(--muted)}
+
+  /* invoice */
+  .inv{padding:0;overflow:hidden}
+  .inv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:18px 18px 14px;
+    border-bottom:3px solid var(--cobalt)}
+  .inv-top .t{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:.02em;color:var(--cobalt-d)}
+  .inv-top .n{text-align:right;font-size:12px;color:var(--muted)}
+  .inv-top .n b{display:block;color:var(--ink);font-size:13.5px}
+  .inv-body{padding:16px 18px 18px}
+  .parties{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;font-size:12.5px;color:var(--ink2)}
+  .parties .k{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+  .parties b{display:block;color:var(--ink);font-size:13.5px}
+  .band{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f1f4ff;border-radius:12px;padding:11px 13px;margin-bottom:14px}
+  .band .k{font-size:10.5px;font-weight:700;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+  .band b{font-size:13.5px}
+  table.days{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.days th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;
+    border-bottom:1.5px solid var(--line);padding:6px 4px}
+  table.days td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.days .r{text-align:right;white-space:nowrap}
+  table.days .dd{font-weight:700;color:var(--ink)}
+  table.days .ds{color:var(--muted);font-size:11.5px}
+  .sum{margin-top:12px;font-size:13.5px}
+  .sum .ln{display:flex;justify-content:space-between;padding:5px 4px;color:var(--ink2)}
+  .sum .ln b{color:var(--ink)}
+  .total{display:flex;justify-content:space-between;align-items:center;background:var(--road);color:#fff;border-radius:12px;
+    padding:13px 15px;margin-top:10px}
+  .total span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c5ceff}
+  .total b{font-family:var(--display);font-size:24px;color:var(--lime)}
+  .notes{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.55}
+  .bankbox{margin-top:14px;border:1.5px dashed var(--cobalt);border-radius:12px;padding:12px;background:#f4f7ff;font-size:13px;
+    color:var(--ink2);line-height:1.7}
+  .bankbox .k{font-weight:800;color:var(--cobalt);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+  .statebox{border-radius:14px;padding:13px 14px;margin-bottom:12px;font-size:13.5px;background:#fff;border:1.5px solid var(--line)}
+  .statebox b{display:block;font-size:14.5px;margin-bottom:2px}
+  .statebox.ok{background:var(--good-bg);border-color:#bfe9d3;color:#0b5f3f}
+
+  /* nav */
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#fff;border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 18px rgba(20,24,29,.06)}
+  nav .wrap{display:flex;padding:0}
+  nav button{flex:1;background:none;border:none;cursor:pointer;padding:9px 0 8px;display:flex;flex-direction:column;
+    align-items:center;gap:3px;color:var(--muted);font-size:10.5px;font-weight:600;position:relative}
+  nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9}
+  nav button.active{color:var(--cobalt)}
+  nav button.alert::after{content:"";position:absolute;top:7px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;
+    background:var(--danger);border:2px solid #fff}
+
+  /* sheet + toast */
+  .scrim{position:fixed;inset:0;z-index:80;background:rgba(12,19,48,.55);display:none;align-items:flex-end;justify-content:center}
+  .scrim.show{display:flex}
+  .sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;
+    padding:10px 18px calc(22px + env(safe-area-inset-bottom));animation:up .22s ease}
+  @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet .grip{width:42px;height:5px;border-radius:99px;background:#d9ddea;margin:2px auto 14px}
+  .sheet h3{font-size:20px;margin-bottom:4px}
+  .sheet .sub{font-size:13.5px;color:var(--muted);margin-bottom:16px}
+  .steps{counter-reset:s;display:grid;gap:10px;margin:0 0 16px;padding:0;list-style:none}
+  .steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:14.5px;color:var(--ink2)}
+  .steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--cobalt);color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:14px}
+  .steps b{color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:var(--road);color:#fff;
+    padding:12px 18px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;
+    pointer-events:none;transition:all .25s;z-index:95;max-width:90%;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .tasktag{display:inline-flex;align-items:center;gap:6px;background:#f1f4ff;border:1px solid #dfe5ff;border-radius:999px;
+    padding:6px 6px 6px 12px;font-size:13px;margin:0 6px 6px 0}
+  .tasktag button{border:none;background:#dfe5ff;border-radius:50%;width:22px;height:22px;cursor:pointer;color:var(--ink2)}
+  .clock .stopbtn{background:rgba(255,255,255,.13);color:#fff;border:1.5px solid rgba(255,255,255,.32);margin-top:10px}
+  .pick{display:inline-block;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-size:13.5px;
+    font-weight:600;color:var(--ink2);margin:0 6px 8px 0;cursor:pointer}
+  .pick.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+  .crow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .crow:last-child{border-bottom:none}
+  .crow .cn{flex:1;min-width:0;font-weight:700;font-size:14px}
+  .crow .cn span{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+  .crow .input{width:96px;min-height:46px;text-align:right;flex:none}
+  .crow b.v{font-family:var(--display);font-size:15px}
+  details summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink2);padding:8px 0}
+  .divider{height:1px;background:var(--line);margin:16px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="badge">MM</div>
+  <div><h1>MileMate</h1><div class="sub">Clock in. Get paid.</div></div>
+  <div class="who" id="whoami"></div>
+</div></header>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section id="view-home" class="view active">
+    <div id="installBox"></div>
+    <div id="dueBox"></div>
+    <div id="oldBox"></div>
+    <div id="forgotBox"></div>
+    <div class="card clock">
+      <div class="status"><span class="dot" id="cDot"></span><span id="cStatus">Not clocked in</span></div>
+      <div class="timer idle" id="cTimer">0:00:00</div>
+      <div class="meta" id="cMeta"></div>
+      <button class="btn btn-primary bigbtn" id="clockBtn">Start my day</button>
+      <button class="btn stopbtn hide" id="stopBtn">＋ Add a clinic delivery stop</button>
+      <div class="tip" id="cTip"></div>
+    </div>
+    <div class="card pcard">
+      <div class="row-split"><span class="eyebrow">This pay period</span><button class="link-btn" id="goCur">View invoice ›</button></div>
+      <div class="range" id="pRange">—</div>
+      <div class="line" id="pLine"></div>
+      <div class="row-split" style="margin-top:12px"><div class="amt" id="pAmt">$0.00</div><div class="small">earned so far</div></div>
+      <div class="pills" id="pPills"></div>
+    </div>
+  </section>
+
+  <!-- DAYS -->
+  <section id="view-days" class="view">
+    <div class="card">
+      <div class="row-split" style="margin-bottom:6px"><h2>My days</h2><button class="btn btn-ghost btn-sm" id="addDay">＋ Add a missed day</button></div>
+      <p class="lead">Tap Edit to fix a day. Days lock once their invoice is submitted.</p>
+      <div id="dayList"></div>
+      <div class="divider"></div>
+      <button class="btn btn-ghost" id="addOld">＋ Add an unpaid day from before <span id="cutLbl"></span></button>
+    </div>
+  </section>
+
+  <!-- PERIODS -->
+  <section id="view-periods" class="view">
+    <div class="card">
+      <h2>Invoices</h2>
+      <p class="lead">One invoice per pay period. Pay periods are set by the office.</p>
+      <div id="periodList"></div>
+    </div>
+    <div class="card">
+      <h2>Pay schedule</h2>
+      <p class="lead">Paid every other Friday for the two weeks (Mon–Sun) that ended the Sunday before. Invoices are due the Tuesday before pay day.</p>
+      <div id="schedList"></div>
+    </div>
+  </section>
+
+  <!-- INVOICE -->
+  <section id="view-invoice" class="view">
+    <div class="row-split" style="margin-bottom:8px"><button class="link-btn" id="invBack">‹ All invoices</button><span id="invChip"></span></div>
+    <div id="invState"></div>
+    <div class="card inv" id="invCard"></div>
+    <div id="invActions"></div>
+  </section>
+
+  <!-- SETUP -->
+  <section id="view-setup" class="view">
+    <div class="card">
+      <h2>About you</h2>
+      <p class="lead">This appears on your invoice.</p>
+      <div class="field"><label>Your full name</label><input class="input" id="sName" autocapitalize="words" placeholder="e.g. Lisa Martinez"></div>
+      <div class="lbl">What do you do?</div>
+      <div class="choices" id="sRole">
+        <button class="choice" data-role="driver"><span class="ic">🚚</span><div>I make deliveries<span>Hours, miles and tolls</span></div></button>
+        <button class="choice" data-role="hourly"><span class="ic">🕒</span><div>I don't drive<span>Hours only</span></div></button>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Hourly rate</label><div class="ig"><span class="pre">$</span><input class="input" id="sHour" inputmode="decimal"></div></div>
+        <div class="field" id="sMileWrap"><label>Per mile</label><div class="ig"><span class="pre">$</span><input class="input" id="sMile" inputmode="decimal"></div></div>
+      </div>
+      <button class="btn btn-primary" id="saveSetup">Save</button>
+    </div>
+
+    <div class="card" id="homeCard">
+      <h2>Home and first-stop miles</h2>
+      <p class="lead">Paid time starts when you leave home. The drive from home to your first stop is taken off your miles each day.</p>
+      <div id="homeInfo"></div>
+      <div class="gap"></div>
+      <button class="btn btn-ghost" id="homeBtn">Set my home address</button>
+    </div>
+
+    <div class="card" id="taskCard">
+      <h2>Work tasks</h2>
+      <p class="lead">The list you pick from when you clock in without driving.</p>
+      <div id="taskList"></div>
+      <div class="btn-row" style="margin-top:8px"><input class="input" id="newTask" placeholder="Add a task…"><button class="btn btn-ghost" id="addTask" style="flex:none;width:90px">Add</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Direct deposit (ACH)</h2>
+      <p class="lead">Enter once. It prints on your next invoice so the office can set you up, then hides itself.</p>
+      <div class="field"><label>Name on the account</label><input class="input" id="sAcctName" autocapitalize="words"></div>
+      <div class="field"><label>Bank name</label><input class="input" id="sBankName"></div>
+      <div class="grid2">
+        <div class="field"><label>Routing number</label><input class="input" id="sRouting" inputmode="numeric" maxlength="9" autocomplete="off"></div>
+        <div class="field"><label>Account type</label><select class="input" id="sAcctType"><option>Checking</option><option>Savings</option></select></div>
+      </div>
+      <div class="field"><label>Account number</label><input class="input" id="sAccount" inputmode="numeric" autocomplete="off"></div>
+      <div id="routingMsg" class="small" style="margin:-6px 0 12px"></div>
+      <label class="chk"><input type="checkbox" id="sBankOn"> Print these details on my next invoice</label>
+      <button class="btn btn-ghost" id="saveBank">Save direct deposit info</button>
+      <p class="small" style="margin:10px 0 0">Stored only on this phone. It leaves the phone only on the invoice you send.</p>
+    </div>
+
+    <div class="card">
+      <h2>Install &amp; share</h2>
+      <div id="installSetup"></div>
+      <div class="gap"></div>
+      <button class="btn btn-ghost" id="shareApp">Send MileMate to a coworker</button>
+    </div>
+
+    <div class="card">
+      <h2>My records</h2>
+      <p class="lead">Everything is kept on this phone. Back it up before you change phones.</p>
+      <div class="btn-row"><button class="btn btn-ghost" id="exportCsv">Export CSV</button><button class="btn btn-ghost" id="exportJson">Back up</button></div>
+      <div class="gap"></div>
+      <button class="btn btn-ghost" id="restoreBtn">Restore from a backup file</button>
+      <input type="file" id="restoreFile" accept="application/json,.json" class="hide">
+      <details style="margin-top:8px"><summary>Change log (every edit, time-stamped)</summary><div id="auditLog" class="small"></div></details>
+      <div class="divider"></div>
+      <div class="small" id="storeStat"></div>
+    </div>
+  </section>
+</main>
+
+<nav><div class="wrap">
+  <button data-go="home" class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Clock</button>
+  <button data-go="days"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>My days</button>
+  <button data-go="periods" id="navInv"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Invoices</button>
+  <button data-go="setup"><svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>Me</button>
+</div></nav>
+
+<div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   MileMate v7 — clock in / clock out, miles, tolls, invoices
+   Office-controlled settings live in the block below.
+   ============================================================ */
+const APP_VERSION = "8.0";
+
+/* ---- OFFICE SETTINGS (workers cannot change these in the app) ---- */
+const BILL_TO = {
+  name: "Central Florida Health Care Services Corp",
+  attn: "Attn: Bill Curry",
+  addr: ["725 Primera Blvd, Suite 220", "Lake Mary, FL 32746"],
+  email: "bcurry@cfhcs.org"            // the ONLY address invoices go to
+};
+const PAY = {
+  anchorPayday: "2026-12-11",          // any real pay day (a Friday)
+  payOffset: 5,                        // pay day = period end (Sunday) + 5 days
+  dueOffset: -3                        // invoice due = pay day - 3 days (Tuesday)
+};
+const CUTOVER = "2026-12-07";          // first day of the first pay period run by this version; earlier days came from the old app
+const OLD_DAYS_BACK = 120;             // how far back a worker may add an un-invoiced day from the old app
+const LOCATIONS = [                    // where a driver may start the day (addresses from Control Tower v10)
+  // addr = shown to the driver. lat/lon = the site on the map (OpenStreetMap, checked 12/6/2026); with these set, geo is not used.
+  { id:"jk", lat:28.3042687, lon:-81.4005487,   name:"JoseyKay Pharmacy",              addr:"406 E. Vine St, Kissimmee",             geo:"406 E Vine St, Kissimmee, FL 34744" },
+  { id:"corp", lat:28.7621806, lon:-81.35478, name:"Corporate Office",               addr:"725 Primera Blvd, Ste 220, Lake Mary",  geo:"725 Primera Blvd, Lake Mary, FL 32746" },
+  { id:"lm", lat:28.7634391, lon:-81.3538271,   name:"Lake Mary Clinic",               addr:"795 Primera Blvd, Ste 1001, Lake Mary", geo:"795 Primera Blvd, Lake Mary, FL 32746" },
+  { id:"oc", lat:28.9628291, lon:-81.2992609,   name:"Orange City Clinic",             addr:"1639 N. Volusia Ave, Orange City",      geo:"1639 N Volusia Ave, Orange City, FL 32763" },
+  { id:"wg", lat:28.5498718, lon:-81.6172446,   name:"Winter Garden Clinic",           addr:"15532 W Colonial Dr, Ste B, Winter Garden", geo:"15532 W Colonial Dr, Winter Garden, FL 34787" },
+  { id:"kis", lat:28.303567, lon:-81.3913512,  name:"Kissimmee Clinic (E Oak St)", short:"Kissimmee (E Oak St)",    addr:"901 E Oak St, Ste B & C, Kissimmee",    geo:"901 E Oak St, Kissimmee, FL 34744" },
+  { id:"kca", lat:28.3028659, lon:-81.407762,  name:"Kissimmee Clinic (Central Ave)", short:"Kissimmee (Central)", addr:"1205 Central Ave, Kissimmee",           geo:"1205 Central Ave, Kissimmee, FL 34741" },
+  { id:"vil", lat:28.9166584, lon:-81.9381083,  name:"Lady Lake Clinic (The Villages)", short:"Lady Lake Clinic", addr:"733 County Rd 466, Lady Lake",         geo:"733 County Road 466, Lady Lake, FL 32159" },
+  { id:"tadc", lat:28.0683463, lon:-82.7387792, name:"Tampa ADC (Palm Harbor)", short:"Tampa ADC",        addr:"32615 US Hwy 19 N, Ste 2, Palm Harbor", geo:"32615 US Highway 19 N, Palm Harbor, FL 34684" }
+];
+/* Map services used once, at setup, to measure home -> starting point. Free public services, no key. */
+const GEOCODER = "https://nominatim.openstreetmap.org/search";
+const ROUTER   = "https://router.project-osrm.org/table/v1/driving/";
+const DEFAULT_TASKS = ["Prior Authorizations","IT Work","Programming","Server Setup","Computer Work","Other"];
+const FORGOT_HOURS = 12;               // warn when a clock has run this long
+const BIG_MILES = 300;                 // ask the driver to confirm a day above this
+
+/* ---------- tiny helpers ---------- */
+const $ = id => document.getElementById(id);
+const DAY = 86400000;
+const pad = n => String(n).padStart(2,"0");
+const num = v => { const n = parseFloat(String(v==null?"":v).replace(/,/g,"")); return isFinite(n) ? n : 0; };
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const r1 = n => Math.round((n + Number.EPSILON) * 10) / 10;
+const money = n => "$" + r2(num(n)).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const hrs = n => num(n).toFixed(2);
+const mi = n => num(n).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1});
+const odo = n => Math.round(num(n)).toLocaleString("en-US");
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid = () => "e_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600); }
+
+/* ---------- dates (whole-day math in UTC so daylight saving never shifts a period) ---------- */
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dnum = ymd => { const [y,m,d]=ymd.split("-").map(Number); return Math.round(Date.UTC(y,m-1,d)/DAY); };
+const fromDnum = n => { const d=new Date(n*DAY); return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate()); };
+const addDays = (ymd,n) => fromDnum(dnum(ymd)+n);
+const ymdOf = dt => dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());
+const todayYMD = () => ymdOf(new Date());
+const dowOf = ymd => DOW[new Date(dnum(ymd)*DAY).getUTCDay()];
+const dayNum = ymd => Number(ymd.slice(8));
+const pShort = ymd => MON[Number(ymd.slice(5,7))-1]+" "+dayNum(ymd);
+const pLong = ymd => dowOf(ymd)+", "+pShort(ymd)+", "+ymd.slice(0,4);
+const pMid = ymd => dowOf(ymd)+" "+pShort(ymd);
+function fmtClock(iso){ const d=new Date(iso); let h=d.getHours(); const ap=h<12?"AM":"PM"; h=h%12||12; return h+":"+pad(d.getMinutes())+" "+ap; }
+function fmtHMS(ms){ ms=Math.max(0,ms); const s=Math.floor(ms/1000); return Math.floor(s/3600)+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60); }
+const hhmm = iso => { const d=new Date(iso); return pad(d.getHours())+":"+pad(d.getMinutes()); };
+const atTime = (ymd,hm) => { const [y,m,d]=ymd.split("-").map(Number); const [h,mm]=hm.split(":").map(Number); return new Date(y,m-1,d,h,mm,0,0); };
+
+/* ---------- pay periods: fixed by the office, never by the worker ---------- */
+const A_START = dnum(PAY.anchorPayday) - PAY.payOffset - 13;
+function periodFor(ymd){
+  const k = Math.floor((dnum(ymd) - A_START) / 14), s = A_START + k*14;
+  return { key:fromDnum(s), start:fromDnum(s), end:fromDnum(s+13),
+           payday:fromDnum(s+13+PAY.payOffset), due:fromDnum(s+13+PAY.payOffset+PAY.dueOffset), opens:fromDnum(s+14) };
+}
+const shiftPeriod = (p,n) => periodFor(addDays(p.start, n*14));
+const pLabel = p => pShort(p.start)+" – "+pShort(p.end);
+
+/* ---------- settings ---------- */
+const SKEY = "driverpay.settings.v1", SHIFTKEY = "milemate.shift.v1";
+const DEFAULTS = { role:"", driver:"", hourRate:25, mileRate:0.725, tasks:DEFAULT_TASKS.slice(),
+  acctName:"", bankName:"", routing:"", account:"", acctType:"Checking", bankOnInvoice:true, revs:{}, installHide:false,
+  home:"", homeLabel:"", commute:{}, commuteSrc:{} };
+let S = (function(){
+  let raw={}; try{ raw=JSON.parse(localStorage.getItem(SKEY)||"{}"); }catch(e){}
+  const s=Object.assign({}, DEFAULTS, raw);
+  // v6 -> v7: one recipient only, office-controlled pay calendar
+  ["email","emailCc","manager","refPayday","offsetDays"].forEach(k=>delete s[k]);
+  if(!s.role && s.driver) s.role="driver";          // existing MileMate users are drivers
+  if(!Array.isArray(s.tasks)||!s.tasks.length) s.tasks=DEFAULT_TASKS.slice();
+  if(!s.revs) s.revs={};
+  if(!s.commute) s.commute={}; if(!s.commuteSrc) s.commuteSrc={};
+  return s;
+})();
+function saveS(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){ toast("Storage is blocked on this phone"); } }
+saveS();
+let SHIFT = (function(){ try{ return JSON.parse(localStorage.getItem(SHIFTKEY)||"null"); }catch(e){ return null; } })();
+function saveShift(){ if(SHIFT) localStorage.setItem(SHIFTKEY, JSON.stringify(SHIFT)); else localStorage.removeItem(SHIFTKEY); }
+const isDriver = () => S.role==="driver";
+const locName = id => (LOCATIONS.find(l=>l.id===id)||{name:id||""}).name;
+const commuteOf = id => { const v=S.commute[id]; return (v==null || v==="") ? null : num(v); };
+function initials(name){ const p=(name||"").trim().split(/\s+/).filter(Boolean); if(!p.length) return "XX";
+  return (p[0][0]+(p.length>1?p[p.length-1][0]:(p[0][1]||""))).toUpperCase(); }
+
+/* ---------- IndexedDB ---------- */
+let DB;
+function openDB(){ return new Promise((res,rej)=>{ const r=indexedDB.open("driverpay",1);
+  r.onupgradeneeded=e=>{ const db=e.target.result;
+    if(!db.objectStoreNames.contains("entries")){ const os=db.createObjectStore("entries",{keyPath:"id"}); os.createIndex("date","date",{unique:false}); }
+    if(!db.objectStoreNames.contains("audit")) db.createObjectStore("audit",{keyPath:"id",autoIncrement:true});
+    if(!db.objectStoreNames.contains("sent")) db.createObjectStore("sent",{keyPath:"key"}); };
+  r.onsuccess=e=>{ DB=e.target.result; res(); }; r.onerror=rej; }); }
+const tx=(s,m)=>DB.transaction(s,m).objectStore(s);
+const getAll=s=>new Promise(res=>{ const out=[]; tx(s,"readonly").openCursor().onsuccess=e=>{ const c=e.target.result; if(c){ out.push(c.value); c.continue(); } else res(out); }; });
+const putRec=(s,r)=>new Promise((res,rej)=>{ const q=tx(s,"readwrite").put(r); q.onsuccess=()=>res(); q.onerror=rej; });
+const delRec=(s,k)=>new Promise(res=>{ tx(s,"readwrite").delete(k).onsuccess=()=>res(); });
+const audit=(action,detail)=>putRec("audit",{ts:new Date().toISOString(),action,detail}).catch(()=>{});
+let ENTRIES=[], SENT={};
+async function refresh(){
+  ENTRIES=(await getAll("entries")).sort((a,b)=> (a.date+(a.start||"")) < (b.date+(b.start||"")) ? -1 : 1);
+  SENT={}; (await getAll("sent")).forEach(r=>{ if(r.number) SENT[r.key]=r; });   // v6 records have no invoice number and are ignored
+}
+
+/* ---------- totals ---------- */
+const tollsOf = e => (e.tolls||[]).reduce((s,t)=>s+num(t.amount),0);
+const inPeriod = p => ENTRIES.filter(e=> e.carry ? e.carry===p.key : (e.date>=p.start && e.date<=p.end));
+const entryPeriod = e => periodFor(e.carry || e.date);
+const isOldDay = e => e.date < CUTOVER;                         // logged before this version's first pay period
+const oldUncarried = () => ENTRIES.filter(e=>isOldDay(e) && !e.carry).sort((a,b)=>a.date<b.date?1:-1);
+function ratesFor(p){ const s=SENT[p.key]; return s ? {hour:s.hourRate, mile:s.mileRate} : {hour:num(S.hourRate), mile:num(S.mileRate)}; }
+function totals(list, rates){
+  let h=0,m=0,t=0; list.forEach(e=>{ h+=num(e.hours); m+=num(e.miles); t+=tollsOf(e); });
+  h=r2(h); m=r1(m); t=r2(t);
+  const hourPay=r2(h*rates.hour), milePay=r2(m*rates.mile);
+  return { hours:h, miles:m, tolls:t, hourPay, milePay, total:r2(hourPay+milePay+t) };
+}
+function statusOf(p){
+  if(p.end < CUTOVER) return "legacy";
+  if(SENT[p.key]) return "submitted";
+  const t=todayYMD();
+  if(t <= p.end) return "open";
+  return t > p.due ? "late" : "ready";
+}
+const isLocked = e => { const st=statusOf(entryPeriod(e)); return st==="submitted" || st==="legacy"; };
+/* the invoice an un-invoiced old day gets added to: the oldest one still open */
+function carryTarget(){ return periodNeedingInvoice() || periodFor(todayYMD()); }
+async function setCarry(id, on){
+  const e=ENTRIES.find(x=>x.id===id); if(!e || !isOldDay(e)) return;
+  if(on){ const t=carryTarget(); e.carry=t.key; await putRec("entries",e); await audit("old-day-added", e.date+": "+hrs(e.hours)+"h, "+mi(e.miles)+"mi added to the invoice paid "+t.payday); toast("Added to your invoice paid "+pMid(t.payday)); }
+  else { if(isLocked(e)){ toast("That invoice is already submitted"); return; } delete e.carry; await putRec("entries",e); await audit("old-day-removed", e.date+" taken off the invoice"); toast("Taken off the invoice"); }
+  await refresh(); renderAll();
+}
+/* oldest closed period that still needs an invoice */
+function periodNeedingInvoice(){
+  const cur=periodFor(todayYMD());
+  for(let i=12;i>=1;i--){ const p=shiftPeriod(cur,-i); const st=statusOf(p);
+    if((st==="ready"||st==="late") && inPeriod(p).length) return p; }
+  return null;
+}
+
+/* ============================================================
+   Sheets (bottom pop-ups)
+   ============================================================ */
+function sheet(html){ $("sheet").innerHTML='<div class="grip"></div>'+html; $("scrim").classList.add("show"); $("sheet").scrollTop=0; }
+function closeSheet(){ $("scrim").classList.remove("show"); $("sheet").innerHTML=""; }
+$("scrim").onclick=e=>{ if(e.target.id==="scrim") closeSheet(); };
+
+function tollLineHtml(amount){ return '<div class="toll-line"><div class="ig"><span class="pre">$</span><input class="input big tl-amt" inputmode="decimal" placeholder="0.00" value="'+esc(amount==null?"":amount)+'"></div><button class="x" type="button" aria-label="Remove toll">×</button></div>'; }
+function addTollLine(box, amount, onChange){
+  const d=document.createElement("div"); d.innerHTML=tollLineHtml(amount); const n=d.firstElementChild;
+  n.querySelector(".x").onclick=()=>{ n.remove(); onChange&&onChange(); };
+  n.querySelector("input").addEventListener("input",()=>onChange&&onChange());
+  box.appendChild(n);
+}
+const readTolls = box => Array.from(box.querySelectorAll(".tl-amt")).map(i=>({label:"",amount:r2(num(i.value))})).filter(t=>t.amount>0);
+const taskOptions = sel => S.tasks.map(t=>'<option'+(t===sel?" selected":"")+'>'+esc(t)+'</option>').join("")+'<option value="__new__">＋ Type a new task…</option>';
+function readTask(selId, newId){
+  let t=$(selId).value;
+  if(t==="__new__"){ t=$(newId).value.trim(); if(!t) return null; if(!S.tasks.includes(t)){ S.tasks.push(t); saveS(); } }
+  return t;
+}
+function wireTask(selId, wrapId){ $(selId).onchange=()=>{ $(wrapId).classList.toggle("hide", $(selId).value!=="__new__"); }; }
+
+/* ============================================================
+   Home address -> miles to each starting point
+   ============================================================ */
+const GEOKEY="milemate.geo.v1";
+let GEO=(function(){ try{ return JSON.parse(localStorage.getItem(GEOKEY)||"{}"); }catch(e){ return {}; } })();
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+async function getJson(url){
+  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),15000);
+  try{ const r=await fetch(url,{signal:ac.signal,headers:{Accept:"application/json"}}); if(!r.ok) throw new Error("service"); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+async function geocode(q){
+  const j=await getJson(GEOCODER+"?format=jsonv2&limit=1&countrycodes=us&q="+encodeURIComponent(q));
+  if(!Array.isArray(j) || !j.length) return null;
+  return { lat:+j[0].lat, lon:+j[0].lon, label:j[0].display_name||q, approx:j[0].category==="highway" || +j[0].place_rank<28 };
+}
+/* The map service is picky about spelling: "US Highway 19 N" fails where "US 19" works. Try simpler spellings before giving up. */
+function addrVariants(q){
+  const v=[q], add=x=>{ x=x.replace(/\s+,/g,",").replace(/\s{2,}/g," ").trim(); if(x && !v.includes(x)) v.push(x); };
+  const a=q.replace(/(?:,\s*|\s+)(?:apt|apartment|unit|ste|suite|lot|#)\.?\s*[\w-]+/ig,"");
+  add(a);
+  add(a.replace(/\b(?:US|U\.S\.)\s*(?:Highway|Hwy|Route|Rte)\.?\s*(\d+)\s*[NSEW]?\b/ig,"US $1")
+       .replace(/\b(?:County Road|County Rd|Co\.? Rd\.?)\s*(\d+)\s*[NSEW]?\b/ig,"CR $1")
+       .replace(/\b(?:State Road|State Rd|State Route)\s*(\d+)\s*[NSEW]?\b/ig,"SR $1"));
+  return v;
+}
+async function geocodeHome(addr){
+  const v=addrVariants(addr); let best=null;
+  for(let i=0;i<v.length;i++){ if(i) await wait(1100); const g=await geocode(v[i]); if(g && !g.approx) return g; if(g && !best) best=g; }
+  return best;
+}
+async function lookupCommute(addr){
+  const home=await geocodeHome(addr); if(!home) throw new Error("nomatch");
+  const pts=[];
+  for(const l of LOCATIONS){
+    if(l.lat!=null && l.lon!=null){ pts.push({id:l.id,lat:l.lat,lon:l.lon}); continue; }
+    const q=l.geo || (l.addr ? l.addr+", FL" : "");
+    if(!q) continue;
+    let g=GEO[q];
+    if(!g){ await wait(1100); const f=await geocode(q); if(f){ g={lat:f.lat,lon:f.lon}; GEO[q]=g; try{ localStorage.setItem(GEOKEY,JSON.stringify(GEO)); }catch(e){} } }
+    if(g) pts.push({id:l.id,lat:g.lat,lon:g.lon});
+  }
+  const miles={};
+  if(pts.length){
+    const j=await getJson(ROUTER+[home].concat(pts).map(p=>p.lon.toFixed(5)+","+p.lat.toFixed(5)).join(";")+"?sources=0&annotations=distance");
+    if(j.code!=="Ok" || !j.distances) throw new Error("service");
+    pts.forEach((p,i)=>{ const m=j.distances[0][i+1]; if(m!=null) miles[p.id]=r1(m/1609.344); });
+  }
+  return { home, miles };
+}
+function openHome(next){
+  const src=Object.assign({}, S.commuteSrc); let label=S.homeLabel||"", tried=false;
+  sheet('<h3>Your home address</h3><div class="sub">Paid time starts when you leave home. Paid miles start at your first stop, so the drive from home to that stop is taken off each day.</div>'+
+    '<div class="field"><label>Home address</label><input class="input" id="h-addr" autocomplete="street-address" placeholder="Street, city, FL, zip" value="'+esc(S.home)+'"></div>'+
+    '<button class="btn btn-blue" id="h-calc">Calculate my miles</button>'+
+    '<div class="small" id="h-msg" style="margin:10px 0 4px"></div>'+
+    '<div class="lbl" style="margin-top:12px">Miles from home to each starting point</div>'+
+    '<div id="h-list">'+LOCATIONS.map(l=>'<div class="crow"><div class="cn">'+esc(l.name)+'<span id="h-src-'+l.id+'"></span></div><input class="input" data-loc="'+l.id+'" inputmode="decimal" placeholder="miles" value="'+(commuteOf(l.id)==null?"":commuteOf(l.id))+'"></div>').join("")+'</div>'+
+    '<div class="gap"></div><button class="btn btn-primary" id="h-save">Save</button>'+
+    '<p class="small" style="margin:10px 0 0">Your address stays on this phone and is not printed on invoices. It is sent to a map service only to measure these distances. Map data © OpenStreetMap contributors.</p>');
+  const box=id=>$("sheet").querySelector('[data-loc="'+id+'"]');
+  const paint=()=>LOCATIONS.forEach(l=>{ const v=box(l.id).value.trim(); $("h-src-"+l.id).textContent = !v ? (l.addr||l.lat!=null ? "Not set" : "No address on file. Type the miles.") : src[l.id]==="auto" ? "Calculated" : "Typed in"; });
+  $("sheet").querySelectorAll("[data-loc]").forEach(i=>i.addEventListener("input",()=>{ src[i.dataset.loc]="manual"; paint(); }));
+  paint();
+  $("h-calc").onclick=async()=>{
+    const addr=$("h-addr").value.trim(); if(addr.length<8){ toast("Type your full home address"); return; }
+    tried=true; $("h-calc").disabled=true; $("h-calc").textContent="Measuring…"; $("h-msg").textContent="";
+    let msg="";
+    try{
+      const r=await lookupCommute(addr); label=r.home.label; let n=0;
+      LOCATIONS.forEach(l=>{ if(r.miles[l.id]!=null){ box(l.id).value=r.miles[l.id]; src[l.id]="auto"; n++; } else if(src[l.id]==="auto"){ box(l.id).value=""; } });
+      msg='Found: <b>'+esc(label)+'</b>. If that is not your home, fix the address and try again.'+(r.home.approx?' <b>This matched your street but not your house number, so the miles could be off a little. Compare one with your maps app.</b>':'')+(n<LOCATIONS.length?" Type the miles for any starting point left empty.":"");
+    }catch(e){
+      LOCATIONS.forEach(l=>{ if(src[l.id]==="auto" && addr!==S.home) box(l.id).value=""; });
+      msg='<span style="color:var(--danger)">'+(e.message==="nomatch"?"That address was not found. Check the spelling, or type the miles below.":"The map service did not answer. Try again later, or type the miles below.")+'</span>';
+    }
+    if(!$("h-calc")) return;                       // sheet was closed while measuring
+    $("h-msg").innerHTML=msg; $("h-calc").disabled=false; $("h-calc").textContent="Calculate my miles"; paint();
+  };
+  $("h-save").onclick=()=>{
+    const addr=$("h-addr").value.trim(); if(addr.length<8){ toast("Type your full home address"); return; }
+    if(addr!==S.home && !tried){ toast("Tap Calculate my miles first"); return; }
+    const c={}, cs={}; let bad=false;
+    $("sheet").querySelectorAll("[data-loc]").forEach(i=>{ if(i.value.trim()!==""){ const v=num(i.value); if(v<0 || v>200) bad=true; c[i.dataset.loc]=r1(v); cs[i.dataset.loc]=src[i.dataset.loc]==="auto"?"auto":"manual"; } });
+    if(bad){ toast("Check the miles. One of them does not look right."); return; }
+    if(!Object.keys(c).length){ toast("Type the miles for your usual starting point"); return; }
+    S.home=addr; S.homeLabel=label; S.commute=c; S.commuteSrc=cs; saveS();
+    audit("home-miles", LOCATIONS.filter(l=>c[l.id]!=null).map(l=>l.name+" "+c[l.id]+" mi ("+(cs[l.id]==="auto"?"calculated":"typed in")+")").join(", "));
+    closeSheet(); toast("Saved"); renderAll(); if($("view-setup").classList.contains("active")) renderSetup(); if(next) next();
+  };
+}
+
+/* ============================================================
+   Clock in
+   ============================================================ */
+function lastOdo(){ const d=ENTRIES.filter(e=>num(e.odoEnd)>0); return d.length ? num(d[d.length-1].odoEnd)+num(d[d.length-1].homeDeduct) : 0; }
+function openStart(){
+  if(!S.driver || !S.role){ openWelcome(); return; }
+  if(isDriver()){
+    if(!S.home){ openHome(openStart); return; }
+    const last=lastOdo();
+    sheet('<h3>Start my day</h3><div class="sub">Do this as you <b>leave home</b>. Paid time starts now. Paid miles start at your first stop.</div>'+
+      '<div class="lbl">Where is your first stop?</div>'+
+      '<div class="choices" id="m-locs">'+LOCATIONS.map(l=>{ const c=commuteOf(l.id); return '<button class="choice" data-id="'+l.id+'"><span class="ic">📍</span><div>'+esc(l.name)+'<span>'+(c==null?"Home miles not set yet":mi(c)+" mi from home, not paid")+'</span></div></button>'; }).join("")+'</div>'+
+      '<div id="m-drive">'+
+        '<div class="field hide" id="m-cwrap"><label id="m-clbl">Miles from your home to this stop</label><input class="input" id="m-commute" inputmode="decimal" placeholder="e.g. 12.5"><div class="hint" style="margin-top:6px">Check it in your maps app. It is saved for next time.</div></div>'+
+        '<div class="field"><label>Odometer right now</label><input class="input big" id="m-odo" inputmode="numeric" placeholder="e.g. 45210">'+
+        (last?'<div class="hint" style="margin-top:6px">Your last reading was '+odo(last)+'.</div>':'')+'</div>'+
+        '<label class="chk"><input type="checkbox" id="m-atstop"> I am already at my first stop</label></div>'+
+      '<label class="chk"><input type="checkbox" id="m-nodrive"> No driving today (hours only)</label>'+
+      '<div id="m-work" class="hide"><div class="field"><label>What are you working on?</label><select class="input" id="m-task">'+taskOptions()+'</select></div>'+
+        '<div class="field hide" id="m-newwrap"><label>New task name</label><input class="input" id="m-new"></div></div>'+
+      '<button class="btn btn-primary bigbtn" id="m-go">Clock in</button>');
+    let loc=null;
+    const paintC=()=>{ $("m-cwrap").classList.toggle("hide", !(loc && commuteOf(loc)==null && !$("m-atstop").checked)); if(loc) $("m-clbl").textContent="Miles from your home to "+locName(loc); };
+    $("m-locs").querySelectorAll(".choice").forEach(b=>b.onclick=()=>{ loc=b.dataset.id; $("m-locs").querySelectorAll(".choice").forEach(x=>x.classList.toggle("on",x===b)); paintC(); });
+    $("m-atstop").onchange=paintC;
+    $("m-nodrive").onchange=()=>{ const nd=$("m-nodrive").checked; $("m-drive").classList.toggle("hide",nd); $("m-work").classList.toggle("hide",!nd); };
+    wireTask("m-task","m-newwrap");
+    $("m-go").onclick=()=>{
+      if(!loc){ toast("Tap your first stop"); return; }
+      if($("m-nodrive").checked){
+        const task=readTask("m-task","m-new"); if(!task){ toast("Type the task name"); return; }
+        SHIFT={kind:"work",start:new Date().toISOString(),loc,task,note:""};
+      } else {
+        const o=num($("m-odo").value); if(!(o>0)){ toast("Enter your odometer reading"); $("m-odo").focus(); return; }
+        const at=$("m-atstop").checked; let c=at?0:commuteOf(loc);
+        if(!at && c==null){ c=r1(num($("m-commute").value)); if(!(c>0) || c>200){ toast("Enter the miles from your home to "+locName(loc)); $("m-commute").focus(); return; }
+          S.commute[loc]=c; S.commuteSrc[loc]="manual"; saveS(); audit("home-miles",locName(loc)+" "+c+" mi (typed in)"); }
+        SHIFT={kind:"drive",start:new Date().toISOString(),loc,odoStart:Math.round(o),commute:c,commuteSrc:at?"":(S.commuteSrc[loc]||"manual"),atStop:at};
+      }
+      saveShift(); audit("clock-in",(SHIFT.kind==="drive"?"odometer "+SHIFT.odoStart+(SHIFT.atStop?", already at ":", leaving home, first stop "):"no driving, at ")+locName(loc));
+      closeSheet(); toast("Clocked in at "+fmtClock(SHIFT.start)); renderAll();
+    };
+  } else {
+    sheet('<h3>Clock in</h3><div class="sub">Pick what you are working on.</div>'+
+      '<div class="field"><label>Task</label><select class="input" id="m-task">'+taskOptions(S.lastTask)+'</select></div>'+
+      '<div class="field hide" id="m-newwrap"><label>New task name</label><input class="input" id="m-new"></div>'+
+      '<div class="field"><label>Note <span class="hint">optional</span></label><input class="input" id="m-note" placeholder="e.g. PA backlog"></div>'+
+      '<button class="btn btn-primary bigbtn" id="m-go">Clock in</button>');
+    wireTask("m-task","m-newwrap");
+    $("m-go").onclick=()=>{
+      const task=readTask("m-task","m-new"); if(!task){ toast("Type the task name"); return; }
+      SHIFT={kind:"work",start:new Date().toISOString(),task,note:$("m-note").value.trim()};
+      S.lastTask=task; saveS(); saveShift(); audit("clock-in",task);
+      closeSheet(); toast("Clocked in at "+fmtClock(SHIFT.start)); renderAll();
+    };
+  }
+}
+
+/* ============================================================
+   Clinic delivery stops during the day (one tap each)
+   ============================================================ */
+const stopsText = e => (e.stops||[]).map(x=>locName(x.loc)+(x.t?" "+fmtClock(x.t):"")).join(", ");
+function openStops(){
+  if(!SHIFT || SHIFT.kind!=="drive") return;
+  const cur=SHIFT.stops||[];
+  sheet('<h3>Clinic delivery stop</h3><div class="sub">Tap the clinic you are delivering to. It is added to today’s route with the time.</div>'+
+    '<div class="choices" id="d-locs">'+LOCATIONS.map(l=>'<button class="choice" data-id="'+l.id+'"><span class="ic">📦</span><div>'+esc(l.name)+(l.addr?'<span>'+esc(l.addr)+'</span>':'')+'</div></button>').join("")+'</div>'+
+    (cur.length?'<div class="lbl">Stops so far today</div>'+cur.map((x,i)=>'<div class="crow"><div class="cn">'+esc(locName(x.loc))+'<span>'+fmtClock(x.t)+'</span></div><button class="btn btn-danger btn-sm" data-rm="'+i+'">Remove</button></div>').join("")+'<div class="gap"></div>':"")+
+    '<button class="btn btn-ghost" id="d-close">Close</button>');
+  $("d-locs").querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
+    SHIFT.stops=(SHIFT.stops||[]).concat([{loc:b.dataset.id,t:new Date().toISOString()}]); saveShift();
+    audit("delivery-stop",locName(b.dataset.id)); closeSheet(); toast("Stop added: "+locName(b.dataset.id)); renderAll(); });
+  $("sheet").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ const x=SHIFT.stops.splice(+b.dataset.rm,1)[0]; saveShift(); audit("delivery-stop-removed",locName(x.loc)); renderAll(); openStops(); });
+  $("d-close").onclick=closeSheet;
+}
+
+/* ============================================================
+   Clock out
+   ============================================================ */
+function openStop(){
+  if(!SHIFT) return;
+  if(SHIFT.kind!=="drive"){ finishShift({ end:new Date().toISOString() }); return; }
+  sheet('<h3>Clock out</h3><div class="sub">Do this at your <b>last stop</b>, before you drive home. The drive home is not paid.</div>'+
+    '<div class="field"><label id="o-odolbl">Odometer at your last stop</label><input class="input big" id="o-odo" inputmode="numeric" placeholder="e.g. '+(SHIFT.odoStart+120)+'">'+
+      '<div class="hint" style="margin-top:6px">'+(num(SHIFT.commute)?'You left home at '+odo(SHIFT.odoStart)+'. The '+mi(SHIFT.commute)+' mi to '+esc(locName(SHIFT.loc))+' is taken off.':'You started at '+odo(SHIFT.odoStart)+' ('+esc(locName(SHIFT.loc))+').')+'</div></div>'+
+    '<label class="chk"><input type="checkbox" id="o-late"> I already left my last stop</label>'+
+    '<div id="o-latebox" class="hide">'+
+      '<div class="grid2"><div class="field"><label>Time you finished your last stop</label><input class="input" type="time" id="o-time" value="'+hhmm(new Date().toISOString())+'"></div>'+
+      '<div class="field"><label>Miles driven since that stop</label><input class="input" id="o-home" inputmode="decimal" placeholder="0"></div></div>'+
+      '<p class="small" style="margin:-6px 0 14px">We take those miles off, because the trip home is not paid. This day will be marked “adjusted” on your invoice.</p></div>'+
+    '<div class="lbl">Tolls you paid today <span class="hint">leave empty if none</span></div><div id="o-tolls"></div>'+
+    '<button class="btn btn-ghost btn-sm" id="o-addtoll" type="button" style="margin-bottom:14px">＋ Add another toll</button>'+
+    '<div class="field"><label>Note <span class="hint">optional</span></label><input class="input" id="o-note" placeholder="Anything the office should know"></div>'+
+    '<div class="pay-live"><div class="k">Today<span id="o-break">—</span></div><div class="v" id="o-pay">$0.00</div></div>'+
+    '<button class="btn btn-primary bigbtn" id="o-go">Clock out</button>');
+  const box=$("o-tolls"); let confirmBig=false;
+  const read=()=>{
+    const late=$("o-late").checked;
+    let end=new Date();
+    if(late && $("o-time").value){ end=atTime(ymdOf(new Date(SHIFT.start)), $("o-time").value); if(end<=new Date(SHIFT.start)) end=new Date(end.getTime()+DAY); }
+    const odoNow=num($("o-odo").value), deduct=late?num($("o-home").value):0;
+    const raw=odoNow>0 ? r1(odoNow-SHIFT.odoStart-deduct) : 0;          // miles on the odometer, less any trip home
+    const miles=Math.max(0, r1(raw-num(SHIFT.commute)));                 // less the drive from home to the first stop
+    const hours=r2((end-new Date(SHIFT.start))/3600000);
+    return { late, end, odoNow, deduct, raw, miles, hours, tolls:readTolls(box) };
+  };
+  const calc=()=>{ const v=read(), tl=v.tolls.reduce((s,t)=>s+t.amount,0);
+    $("o-pay").textContent=money(Math.max(0,v.hours)*num(S.hourRate)+Math.max(0,v.miles)*num(S.mileRate)+tl);
+    $("o-break").textContent=hrs(Math.max(0,v.hours))+" hrs · "+mi(Math.max(0,v.miles))+" mi"+(tl?" · "+money(tl)+" tolls":"");
+    confirmBig=false; $("o-go").textContent="Clock out"; };
+  addTollLine(box,"",calc);
+  $("o-addtoll").onclick=()=>addTollLine(box,"",calc);
+  const lastStop=(SHIFT.stops||[]).slice(-1)[0], lastMi=lastStop?commuteOf(lastStop.loc):null;
+  $("o-late").onchange=()=>{ const l=$("o-late").checked; if(l && lastMi!=null && !$("o-home").value) $("o-home").value=lastMi; $("o-latebox").classList.toggle("hide",!l); $("o-odolbl").textContent=l?"Odometer right now":"Odometer at your last stop"; calc(); };
+  ["o-odo","o-time","o-home"].forEach(id=>$(id).addEventListener("input",calc));
+  calc();
+  $("o-go").onclick=()=>{
+    const v=read();
+    if(!(v.odoNow>0)){ toast("Enter your odometer reading"); $("o-odo").focus(); return; }
+    if(v.raw<0){ toast("That is lower than your starting odometer ("+odo(SHIFT.odoStart)+")"); return; }
+    if(v.hours<=0){ toast("The finish time must be after you clocked in"); return; }
+    if(v.miles>BIG_MILES && !confirmBig){ confirmBig=true; $("o-go").textContent="That is "+mi(v.miles)+" miles. Tap again to confirm"; return; }
+    finishShift({ end:v.end.toISOString(), odoEnd:Math.round(v.odoNow-v.deduct), homeDeduct:r1(v.deduct), tolls:v.tolls, notes:$("o-note").value.trim(), late:v.late });
+  };
+}
+async function finishShift(x){
+  const e={ id:uid(), date:ymdOf(new Date(SHIFT.start)), kind:SHIFT.kind, start:SHIFT.start, end:x.end, loc:SHIFT.loc||"",
+    task:SHIFT.task||"", notes:x.notes||SHIFT.note||"", tolls:x.tolls||[], flags:{}, createdAt:new Date().toISOString() };
+  if(e.kind==="drive"){ e.odoStart=SHIFT.odoStart; e.odoEnd=x.odoEnd; e.homeDeduct=x.homeDeduct||0; if(x.late) e.flags.adjusted=true;
+    e.commute=num(SHIFT.commute); e.commuteSrc=SHIFT.commuteSrc||""; e.atStop=!!SHIFT.atStop; e.stops=SHIFT.stops||[]; }
+  calcEntry(e); e.updatedAt=e.createdAt;
+  await putRec("entries",e);
+  await audit("clock-out", e.date+": "+hrs(e.hours)+"h"+(e.kind==="drive"?", "+mi(e.miles)+"mi (odo "+e.odoStart+"-"+e.odoEnd+(e.commute?", "+e.commute+" mi home to first stop removed":"")+(e.homeDeduct?", "+e.homeDeduct+" mi trip home removed":"")+"), "+money(tollsOf(e))+" tolls":"")+(x.late?" [adjusted]":""));
+  SHIFT=null; saveShift(); await refresh(); closeSheet();
+  toast("Clocked out · "+hrs(e.hours)+" hrs"+(e.kind==="drive"?" · "+mi(e.miles)+" mi":"")); renderAll();
+}
+function calcEntry(e){
+  if(e.kind==="legacy" || !e.kind) return e;
+  e.hours=r2((new Date(e.end)-new Date(e.start))/3600000);
+  e.miles=e.kind==="drive" ? Math.max(0,r1(num(e.odoEnd)-num(e.odoStart)-num(e.commute))) : 0;
+  return e;
+}
+
+/* ============================================================
+   Add / edit a day
+   ============================================================ */
+function openEdit(id, opt){
+  const old=id ? ENTRIES.find(x=>x.id===id) : null, fromOld=!old && !!(opt && opt.fromOld);
+  if(old && isLocked(old)){ toast("This day is on a submitted invoice and is locked"); return; }
+  const kind=old ? (old.kind||"legacy") : fromOld ? "legacy" : (isDriver()?"drive":"work");
+  const d=old?old.date:fromOld?addDays(CUTOVER,-1):todayYMD();
+  const st=old&&old.start?hhmm(old.start):"08:00", en=old&&old.end?hhmm(old.end):"17:00";
+  let h='<h3>'+(old?"Edit this day":fromOld?"Add an unpaid day from the old app":"Add a missed day")+'</h3><div class="sub">'+(old?"Changes are marked “edited” on your invoice.":fromOld?"Only for work before "+pShort(CUTOVER)+" that you have <b>not</b> been paid for. It goes on your next invoice, marked as carried over.":"Days added by hand are marked “manual” on your invoice.")+'</div>'+
+    '<div class="field"><label>Date</label><input class="input" type="date" id="e-date" value="'+d+'" max="'+(fromOld||(old&&isOldDay(old))?addDays(CUTOVER,-1):todayYMD())+'"></div>';
+  if(kind==="legacy"){
+    h+='<div class="grid2"><div class="field"><label>Hours</label><input class="input" id="e-hours" inputmode="decimal" value="'+esc(old?old.hours:"")+'"></div>'+
+       '<div class="field'+(isDriver()||(old&&num(old.miles))?"":" hide")+'"><label>Miles</label><input class="input" id="e-miles" inputmode="decimal" value="'+esc(old?old.miles:"")+'"></div></div>';
+  } else {
+    h+='<div class="grid2"><div class="field"><label>Clock in</label><input class="input" type="time" id="e-start" value="'+st+'"></div>'+
+       '<div class="field"><label>Clock out</label><input class="input" type="time" id="e-end" value="'+en+'"></div></div>';
+    if(!old && isDriver()) h+='<label class="chk"><input type="checkbox" id="e-nodrive"> No driving that day (hours only)</label>';
+    h+='<div id="e-drivebox"'+(kind==="drive"?"":' class="hide"')+'>'+
+       '<div class="field"><label>First stop</label><select class="input" id="e-loc">'+LOCATIONS.map(l=>'<option value="'+l.id+'"'+(old&&old.loc===l.id?" selected":"")+'>'+esc(l.name)+'</option>').join("")+'</select></div>'+
+       '<div class="grid2"><div class="field"><label>'+(old&&(old.atStop||old.commute==null)?"Odometer at start":"Odometer leaving home")+'</label><input class="input" id="e-o1" inputmode="numeric" value="'+esc(old&&old.odoStart||"")+'"></div>'+
+       '<div class="field"><label>Odometer at last stop</label><input class="input" id="e-o2" inputmode="numeric" value="'+esc(old&&old.odoEnd||"")+'"></div></div>'+
+       '<p class="small" style="margin:-6px 0 14px">'+(old&&(old.atStop||old.commute==null)?"":"The drive from home to the first stop is taken off automatically.")+'</p>'+
+       '<div class="lbl">Clinic deliveries that day <span class="hint">tap any that apply</span></div><div id="e-stops" style="margin-bottom:8px">'+
+         LOCATIONS.map(l=>'<button type="button" class="pick'+((old&&old.stops||[]).some(x=>x.loc===l.id)?" on":"")+'" data-id="'+l.id+'">'+esc(l.name)+'</button>').join("")+'</div></div>'+
+       '<div id="e-workbox"'+(kind==="work"?"":' class="hide"')+'><div class="field"><label>Task</label><select class="input" id="e-task">'+taskOptions(old&&old.task)+'</select></div>'+
+       '<div class="field hide" id="e-newwrap"><label>New task name</label><input class="input" id="e-new"></div></div>';
+  }
+  if(kind!=="work" || (old&&tollsOf(old))) h+='<div id="e-tollwrap"><div class="lbl">Tolls</div><div id="e-tolls"></div><button class="btn btn-ghost btn-sm" id="e-addtoll" type="button" style="margin-bottom:14px">＋ Add a toll</button></div>';
+  h+='<div class="field"><label>Note</label><input class="input" id="e-note" value="'+esc(old&&old.notes||"")+'"></div>'+
+     '<button class="btn btn-primary" id="e-save">Save</button><div class="gap"></div>'+
+     '<div class="btn-row"><button class="btn btn-ghost" id="e-cancel">Cancel</button>'+(old?'<button class="btn btn-danger" id="e-del">Delete</button>':"")+'</div>';
+  sheet(h);
+  const tb=$("e-tolls");
+  if(tb){ (old&&old.tolls||[]).forEach(t=>addTollLine(tb,t.amount)); if(!tb.children.length) addTollLine(tb,""); $("e-addtoll").onclick=()=>addTollLine(tb,""); }
+  if($("e-task")) wireTask("e-task","e-newwrap");
+  if($("e-stops")) $("e-stops").querySelectorAll(".pick").forEach(b=>b.onclick=()=>b.classList.toggle("on"));
+  let k=kind;
+  if($("e-nodrive")) $("e-nodrive").onchange=()=>{ k=$("e-nodrive").checked?"work":"drive"; $("e-drivebox").classList.toggle("hide",k!=="drive"); $("e-workbox").classList.toggle("hide",k!=="work"); $("e-tollwrap").classList.toggle("hide",k!=="drive"); };
+  $("e-cancel").onclick=closeSheet;
+  if(old){ let sure=false; $("e-del").onclick=async()=>{ if(!sure){ sure=true; $("e-del").textContent="Tap again to delete"; return; }
+    await delRec("entries",old.id); await audit("delete-day", old.date+": "+hrs(old.hours)+"h, "+mi(old.miles)+"mi"); await refresh(); closeSheet(); toast("Day deleted"); renderAll(); }; }
+  $("e-save").onclick=async()=>{
+    const date=$("e-date").value;
+    if(!date){ toast("Pick a date"); return; }
+    if(date>todayYMD()){ toast("You cannot log a day in the future"); return; }
+    const e=old?Object.assign({},old):{ id:uid(), flags:{manual:true}, createdAt:new Date().toISOString() };
+    if(date<CUTOVER){
+      if(k!=="legacy"){ toast("For days before "+pShort(CUTOVER)+" use “Add an unpaid day from before "+pShort(CUTOVER)+"”"); return; }
+      if(dnum(date)<dnum(CUTOVER)-OLD_DAYS_BACK){ toast("That is too far back. Call the office."); return; }
+      if(!e.carry) e.carry=carryTarget().key;
+    } else {
+      if(k==="legacy" && !old){ toast("Pick a date before "+pShort(CUTOVER)); return; }
+      delete e.carry;
+      const st=statusOf(periodFor(date));
+      if(st==="submitted"||st==="legacy"){ toast("That pay period is already closed. Call the office to fix it."); return; }
+    }
+    e.flags=Object.assign({}, e.flags); e.date=date; e.kind=k; e.notes=$("e-note").value.trim();
+    e.tolls=(tb && k!=="work") ? readTolls(tb) : (k==="work"?[]:(e.tolls||[]));
+    if(k==="legacy"){ e.hours=r2(num($("e-hours").value)); e.miles=r1(num($("e-miles").value));
+      if(!(e.hours>0) && !(e.miles>0)){ toast("Enter the hours"+(isDriver()?" or miles":"")); return; }
+      if(e.hours>24 || e.miles>1000){ toast("Check the hours and miles"); return; } }
+    else {
+      const a=atTime(date,$("e-start").value||"00:00"); let b=atTime(date,$("e-end").value||"00:00");
+      if(b<=a) b=new Date(b.getTime()+DAY);
+      if((b-a)/3600000>20){ toast("Check the clock in and clock out times"); return; }
+      e.start=a.toISOString(); e.end=b.toISOString();
+      if(k==="drive"){
+        const on=Array.from($("e-stops").querySelectorAll(".pick.on")).map(b=>b.dataset.id), had=(old&&old.stops)||[];
+        e.stops=had.filter(x=>on.includes(x.loc)).concat(on.filter(id=>!had.some(x=>x.loc===id)).map(id=>({loc:id})));
+        e.loc=$("e-loc").value; e.odoStart=Math.round(num($("e-o1").value)); e.odoEnd=Math.round(num($("e-o2").value)); e.task="";
+        if(!(e.odoStart>0) || !(e.odoEnd>0)){ toast("Enter both odometer readings"); return; }
+        if(e.odoEnd<e.odoStart){ toast("The ending odometer is lower than the starting one"); return; }
+        const fromHome = !old || (old.kind==="drive" && !old.atStop && old.commute!=null);
+        if(fromHome && (!old || old.loc!==e.loc)){
+          const c=commuteOf(e.loc); if(c==null){ toast("Set your home miles for "+locName(e.loc)+" under Me first"); return; }
+          e.commute=c; e.commuteSrc=S.commuteSrc[e.loc]||"manual"; e.atStop=false; }
+      } else { const t=readTask("e-task","e-new"); if(!t){ toast("Type the task name"); return; } e.task=t; e.odoStart=e.odoEnd=0; e.homeDeduct=0; }
+      calcEntry(e);
+    }
+    if(old){ const ch=["date","start","end","loc","odoStart","odoEnd","hours","miles"].some(f=>String(old[f])!==String(e[f])) || tollsOf(old)!==tollsOf(e); if(ch) e.flags.edited=true; }
+    e.updatedAt=new Date().toISOString();
+    await putRec("entries",e);
+    await audit(old?"edit-day":"add-day", e.date+": "+hrs(e.hours)+"h, "+mi(e.miles)+"mi, "+money(tollsOf(e))+" tolls");
+    await refresh(); closeSheet(); toast(old?"Day updated":"Day added"); renderAll();
+  };
+}
+
+/* ============================================================
+   Rendering
+   ============================================================ */
+function flagsHtml(e){ const f=e.flags||{}; return (f.manual||(!e.kind||e.kind==="legacy")?'<span class="flag">manual</span>':"")+(f.edited?'<span class="flag">edited</span>':"")+(f.adjusted?'<span class="flag">adjusted</span>':"")+(e.carry?'<span class="flag">carried over</span>':""); }
+function entryLine(e){
+  if(!e.kind||e.kind==="legacy") return "Entered by hand";
+  const t=fmtClock(e.start)+" – "+fmtClock(e.end);
+  return e.kind==="drive" ? t+" · first stop "+locName(e.loc) : t+" · "+(e.task||"Work");
+}
+function entryRow(e, rates){
+  const bits=[hrs(e.hours)+" hrs"]; if(num(e.miles)) bits.push(mi(e.miles)+" mi"); if(tollsOf(e)) bits.push(money(tollsOf(e))+" tolls");
+  const pay=num(e.hours)*rates.hour+num(e.miles)*rates.mile+tollsOf(e);
+  return '<div class="entry"><div class="d"><b>'+dayNum(e.date)+'</b><span>'+dowOf(e.date)+'</span></div>'+
+    '<div class="info"><div class="l1">'+bits.join(" · ")+flagsHtml(e)+'</div>'+esc(entryLine(e))+((e.stops||[]).length?'<br>Delivered to: '+esc(stopsText(e)):"")+(e.notes?'<br>'+esc(e.notes):"")+'</div>'+
+    '<div><div class="amt">'+money(pay)+'</div>'+(isOldDay(e)&&!e.carry ? '<button class="ed" data-carry="'+e.id+'">Add to invoice</button>'
+       : isLocked(e) ? '<div class="small" style="text-align:right">locked</div>'
+       : '<button class="ed" data-edit="'+e.id+'">Edit</button>'+(e.carry?'<br><button class="ed" data-uncarry="'+e.id+'" style="color:var(--muted)">Take off</button>':""))+'</div></div>';
+}
+function renderWho(){ $("whoami").innerHTML = S.driver ? "<b>"+esc(S.driver)+"</b>"+(isDriver()?"Driver":"Hourly") : ""; }
+
+function renderClock(){
+  const btn=$("clockBtn");
+  if(SHIFT){
+    $("cDot").classList.add("live"); $("cStatus").textContent="Clocked in"; $("cTimer").classList.remove("idle");
+    const fromHome=SHIFT.kind==="drive" && !SHIFT.atStop && SHIFT.commute!=null;
+    $("cMeta").innerHTML=(fromHome?"Left home <b>"+fmtClock(SHIFT.start)+"</b> · first stop <b>"+esc(locName(SHIFT.loc))+"</b>":"Started <b>"+fmtClock(SHIFT.start)+"</b>"+(SHIFT.loc?" at <b>"+esc(locName(SHIFT.loc))+"</b>":""))+
+      (SHIFT.kind==="drive"?"<br>Odometer "+odo(SHIFT.odoStart)+(num(SHIFT.commute)?" · first "+mi(SHIFT.commute)+" mi not paid":"")+((SHIFT.stops||[]).length?"<br>Delivered to: <b>"+esc(stopsText(SHIFT))+"</b>":""):"<br>"+esc(SHIFT.task||""));
+    $("stopBtn").classList.toggle("hide", SHIFT.kind!=="drive");
+    btn.className="btn bigbtn stop"; btn.textContent=SHIFT.kind==="drive"?"Clock out at my last stop":"Clock out";
+    $("cTip").innerHTML=SHIFT.kind==="drive"?"Clock out at your <b>last stop</b>, before you drive home.":"";
+  } else {
+    $("cDot").classList.remove("live"); $("cStatus").textContent="Not clocked in"; $("cTimer").classList.add("idle"); $("cTimer").textContent="0:00:00";
+    const today=ENTRIES.filter(e=>e.date===todayYMD());
+    $("cMeta").innerHTML=today.length ? "Today: <b>"+hrs(today.reduce((s,e)=>s+num(e.hours),0))+" hrs</b>"+(isDriver()?" · <b>"+mi(today.reduce((s,e)=>s+num(e.miles),0))+" mi</b>":"")+" logged" : (isDriver()?"Tap as you leave home for your first stop.":"Tap to start your work time.");
+    btn.className="btn btn-primary bigbtn"; btn.textContent=isDriver()||!S.role?"Start my day":"Clock in"; $("stopBtn").classList.add("hide");
+    $("cTip").innerHTML="";
+  }
+  tick();
+  $("forgotBox").innerHTML = (SHIFT && (new Date()-new Date(SHIFT.start))/3600000>FORGOT_HOURS) ?
+    '<div class="banner"><span class="em">⚠️</span><div><b>Still clocked in?</b><p>Your clock has run more than '+FORGOT_HOURS+' hours. Clock out, then fix the time under My days.</p></div></div>' : "";
+}
+function tick(){ if(SHIFT) $("cTimer").textContent=fmtHMS(new Date()-new Date(SHIFT.start)); }
+
+function renderHome(){
+  renderInstall(); renderClock();
+  const cur=periodFor(todayYMD()), list=inPeriod(cur), t=totals(list, ratesFor(cur));
+  $("pRange").textContent=pLabel(cur);
+  $("pLine").innerHTML="Pay day <b>"+pMid(cur.payday)+"</b> · invoice due <b>"+pMid(cur.due)+"</b>";
+  $("pAmt").textContent=money(t.total);
+  $("pPills").innerHTML='<div class="pill"><b>'+hrs(t.hours)+'</b> hrs</div>'+(isDriver()?'<div class="pill"><b>'+mi(t.miles)+'</b> mi</div><div class="pill"><b>'+money(t.tolls)+'</b> tolls</div>':"")+'<div class="pill"><b>'+list.length+'</b> '+(list.length===1?"day":"days")+'</div>';
+  // invoice prompt
+  const need=periodNeedingInvoice(), today=todayYMD();
+  $("navInv").classList.toggle("alert", !!need);
+  if(need){
+    const strong=today>=need.due;
+    const when=today<need.due ? "It is due "+pMid(need.due)+"." : today===need.due ? "It is due today." : "It was due "+pMid(need.due)+".";
+    $("dueBox").innerHTML='<div class="banner'+(strong?" due":"")+'"><span class="em">'+(strong?"📨":"🗓️")+'</span><div style="flex:1"><b>'+(strong?"Time to submit your invoice":"Your invoice is ready")+'</b>'+
+      '<p>Pay period '+pLabel(need)+', paid '+pMid(need.payday)+'. '+when+'</p><button class="btn '+(strong?"btn-blue":"btn-ghost")+' btn-sm" id="dueGo">Review and submit</button></div></div>';
+    $("dueGo").onclick=()=>openInvoice(need);
+  } else $("dueBox").innerHTML="";
+  const od=oldUncarried().filter(e=>dnum(e.date)>=dnum(CUTOVER)-OLD_DAYS_BACK);
+  if(od.length && !S.oldSeen){
+    $("oldBox").innerHTML='<div class="banner install"><span class="em">🗂️</span><div style="flex:1"><b>Your days from the old app are here</b><p>'+od.length+(od.length===1?" day":" days")+' logged before '+pShort(CUTOVER)+'. Already invoiced? Nothing to do. If any were never invoiced, add them to your next invoice.</p><button class="btn btn-blue btn-sm" id="oldGo">Review old days</button></div><button class="x" id="oldX" aria-label="Hide">×</button></div>';
+    $("oldGo").onclick=()=>go("days"); $("oldX").onclick=()=>{ S.oldSeen=true; saveS(); renderHome(); };
+  } else $("oldBox").innerHTML="";
+}
+
+function renderDays(){
+  const cur=periodFor(todayYMD()); let html="";
+  for(let i=0;i<6;i++){ const p=shiftPeriod(cur,-i); if(p.start<CUTOVER) break; const list=inPeriod(p); if(!list.length && i>0) continue;
+    const st=statusOf(p), rates=ratesFor(p);
+    html+='<div class="row-split" style="margin:14px 0 2px"><span class="eyebrow">'+pLabel(p)+'</span>'+tagFor(st)+'</div>';
+    html+=list.length ? list.slice().reverse().map(e=>entryRow(e,rates)).join("") : '<div class="empty">Nothing logged yet this pay period.</div>';
+  }
+  const oldList=oldUncarried(), rates={hour:num(S.hourRate),mile:num(S.mileRate)};
+  if(oldList.length){
+    html+='<div class="row-split" style="margin:18px 0 2px"><span class="eyebrow">From the old app, before '+pShort(CUTOVER)+'</span><i class="tag open">old app</i></div>'+
+      '<p class="small" style="margin:4px 0 6px">Days you already invoiced need nothing. If a day was <b>never invoiced</b>, tap “Add to invoice” and it goes on your next one.</p>'+
+      oldList.slice(0,40).map(e=>entryRow(e,rates)).join("");
+  }
+  $("dayList").innerHTML=html; $("cutLbl").textContent=pShort(CUTOVER);
+  $("dayList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+  $("dayList").querySelectorAll("[data-carry]").forEach(b=>b.onclick=()=>setCarry(b.dataset.carry,true));
+  $("dayList").querySelectorAll("[data-uncarry]").forEach(b=>b.onclick=()=>setCarry(b.dataset.uncarry,false));
+}
+function tagFor(st){ return st==="submitted"?'<i class="tag sent">submitted</i>':st==="ready"?'<i class="tag ready">ready to submit</i>':st==="late"?'<i class="tag late">past due</i>':st==="legacy"?'<i class="tag open">old app</i>':'<i class="tag open">in progress</i>'; }
+
+function renderPeriods(){
+  const cur=periodFor(todayYMD()), rows=[];
+  for(let i=0;i<14;i++){ const p=shiftPeriod(cur,-i), list=inPeriod(p); if(!list.length && i>0) continue;
+    const st=statusOf(p), t=totals(list, ratesFor(p));
+    rows.push('<div class="prow" data-key="'+p.key+'"><div class="pm"><b>'+pLabel(p)+'</b><span>Pay day '+pMid(p.payday)+(st==="open"?" · submit from "+pMid(p.opens):"")+'</span></div><div class="pa"><b>'+money(t.total)+'</b>'+tagFor(st)+'</div></div>');
+  }
+  $("periodList").innerHTML=rows.join("");
+  $("periodList").querySelectorAll("[data-key]").forEach(r=>r.onclick=()=>openInvoice(periodFor(r.dataset.key)));
+  let s=""; for(let i=0;i<6;i++){ const p=shiftPeriod(cur,i); s+='<div class="sched"><div><b>Paid '+pMid(p.payday)+'</b><br><span>for '+pLabel(p)+'</span></div><span style="text-align:right">Invoice due<br>'+pMid(p.due)+'</span></div>'; }
+  $("schedList").innerHTML=s;
+}
+
+/* ============================================================
+   Invoice
+   ============================================================ */
+let VIEW=null;
+function invoiceNumber(p){ const rev=(SENT[p.key]?SENT[p.key].rev:S.revs[p.key])||0; return "MM-"+p.payday.replace(/-/g,"")+"-"+initials(S.driver)+(rev?"-R"+rev:""); }
+function buildInvoice(p){
+  const list=inPeriod(p), rates=ratesFor(p), st=statusOf(p);
+  return { p, list, rates, st, t:totals(list,rates), number:invoiceNumber(p), from:S.driver||"(name not set)",
+    hasDrive:list.some(e=>num(e.miles)||tollsOf(e)||e.kind==="drive"), sent:SENT[p.key]||null,
+    bank:(st!=="submitted" && st!=="legacy" && S.bankOnInvoice && S.routing && S.account) ? {name:S.acctName||S.driver,bank:S.bankName,type:S.acctType,routing:S.routing,account:S.account} : null,
+    marks:{ manual:list.some(e=>(e.flags||{}).manual||!e.kind||e.kind==="legacy"), edited:list.some(e=>(e.flags||{}).edited), adjusted:list.some(e=>(e.flags||{}).adjusted),
+            atStop:list.some(e=>e.atStop), carried:list.some(e=>e.carry), typed:list.some(e=>typedCommute(e)), fromHome:list.some(e=>num(e.commute)>0) } };
+}
+const typedCommute = e => num(e.commute)>0 && e.commuteSrc!=="auto";
+const markOf = e => { const f=e.flags||{}; return (f.manual||!e.kind||e.kind==="legacy"?"*":"")+(f.edited?"†":"")+(f.adjusted?"‡":"")+(e.atStop?"§":"")+(typedCommute(e)?"¶":"")+(e.carry?"^":""); };
+function noteLines(inv){ const n=[];
+  if(inv.marks.carried) n.push("^ Worked before this pay period and logged in the earlier version of the app. The worker states it was not invoiced before.");
+  if(inv.marks.manual) n.push("* Entered by hand, not clocked.");
+  if(inv.marks.edited) n.push("† Edited after clock out.");
+  if(inv.marks.adjusted) n.push("‡ Clocked out after leaving the last stop; time and the miles for the trip home were adjusted by the worker.");
+  if(inv.marks.atStop) n.push("§ Clocked in at the first stop, so there was no drive from home to remove.");
+  if(inv.marks.typed) n.push("¶ Home to first stop miles were typed in by the worker, not calculated.");
+  if(inv.hasDrive) n.push(inv.marks.fromHome ? "Paid time starts when the worker leaves home. Paid miles are the odometer miles for the day less the drive from home to the first stop. The drive home from the last stop is not billed."
+    : "Miles are odometer readings from the first stop to the last stop of each day. Travel to the first stop and home from the last stop is not billed.");
+  return n; }
+function openInvoice(p){ VIEW=p; renderInvoice(); go("invoice"); }
+function renderInvoice(){
+  const inv=buildInvoice(VIEW), p=inv.p, t=inv.t;
+  $("invChip").innerHTML=tagFor(inv.st);
+  const stateBox = inv.st==="submitted" ? '<div class="statebox ok"><b>Submitted '+new Date(inv.sent.ts).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+'</b>You are paid '+pLong(p.payday)+'.</div>'
+    : inv.st==="open" ? '<div class="statebox"><b>This pay period is still in progress</b>It ends '+pMid(p.end)+'. You can submit from '+pMid(p.opens)+'. Due '+pMid(p.due)+', paid '+pMid(p.payday)+'.</div>'
+    : inv.st==="legacy" ? '<div class="statebox"><b>From before the current pay calendar</b>View only.</div>'
+    : '<div class="statebox"><b>'+(inv.st==="late"?"This invoice is past due":"Ready to submit")+'</b>'+(inv.st==="late"?"It was due "+pMid(p.due)+". Submit it now.":"Due "+pMid(p.due)+". You are paid "+pMid(p.payday)+".")+'</div>';
+  $("invState").innerHTML=stateBox;
+  const rows=inv.list.map(e=>'<tr><td><div class="dd">'+dowOf(e.date)+" "+pShort(e.date)+markOf(e)+'</div><div class="ds">'+esc(entryLine(e))+
+      (e.kind==="drive"?'<br>Odometer '+odo(e.odoStart)+" → "+odo(e.odoEnd)+(num(e.commute)?', less '+mi(e.commute)+' mi from home':''):"")+((e.stops||[]).length?'<br>Delivered to: '+esc(stopsText(e)):"")+(e.notes?'<br>'+esc(e.notes):"")+'</div></td>'+
+      '<td class="r">'+hrs(e.hours)+'</td>'+(inv.hasDrive?'<td class="r">'+(num(e.miles)?mi(e.miles):"—")+'</td><td class="r">'+(tollsOf(e)?money(tollsOf(e)):"—")+'</td>':"")+'</tr>').join("")
+    || '<tr><td colspan="4" class="ds" style="padding:16px 4px">No days logged in this pay period.</td></tr>';
+  $("invCard").innerHTML=
+    '<div class="inv-top"><div class="t">INVOICE</div><div class="n">Invoice no.<b>'+esc(inv.number)+'</b></div></div><div class="inv-body">'+
+    '<div class="parties"><div><div class="k">From</div><b>'+esc(inv.from)+'</b>'+(S.role==="driver"?"Delivery driver":"")+'</div>'+
+      '<div><div class="k">Bill to</div><b>'+esc(BILL_TO.name)+'</b>'+esc(BILL_TO.attn)+'<br>'+BILL_TO.addr.map(esc).join("<br>")+'</div></div>'+
+    '<div class="band"><div><div class="k">Pay period</div><b>'+pLabel(p)+", "+p.end.slice(0,4)+'</b></div><div><div class="k">Pay date</div><b>'+pLong(p.payday)+'</b></div></div>'+
+    '<table class="days"><thead><tr><th>Day</th><th class="r">Hours</th>'+(inv.hasDrive?'<th class="r">Miles</th><th class="r">Tolls</th>':"")+'</tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="sum"><div class="ln"><span>Hours: '+hrs(t.hours)+" × "+money(inv.rates.hour)+'</span><b>'+money(t.hourPay)+'</b></div>'+
+      (inv.hasDrive?'<div class="ln"><span>Miles: '+mi(t.miles)+" × $"+num(inv.rates.mile).toFixed(3)+'</span><b>'+money(t.milePay)+'</b></div><div class="ln"><span>Tolls, at cost</span><b>'+money(t.tolls)+'</b></div>':"")+'</div>'+
+    '<div class="total"><span>Total due</span><b>'+money(t.total)+'</b></div>'+
+    (inv.bank?'<div class="bankbox"><div class="k">Direct deposit setup (this invoice only)</div>Name on account: <b>'+esc(inv.bank.name)+'</b><br>Bank: <b>'+esc(inv.bank.bank)+'</b><br>Account type: <b>'+esc(inv.bank.type)+'</b><br>Routing number: <b>'+esc(inv.bank.routing)+'</b><br>Account number: <b>'+esc(inv.bank.account)+'</b></div>':"")+
+    (noteLines(inv).length?'<div class="notes">'+noteLines(inv).map(esc).join("<br>")+'</div>':"")+'</div>';
+  let a="";
+  if(inv.st==="open") a='<button class="btn btn-primary" disabled>Submit opens '+pMid(p.opens)+'</button><div class="gap"></div><button class="btn btn-ghost" id="ia-pdf">Preview the PDF so far</button>';
+  else if(inv.st==="ready"||inv.st==="late") a=(inv.list.length?'<button class="btn btn-primary bigbtn" id="ia-submit">Submit this invoice</button>':'<button class="btn btn-primary" disabled>Nothing to submit</button>')+'<div class="gap"></div><button class="btn btn-ghost" id="ia-pdf">Preview the PDF</button>';
+  else if(inv.st==="submitted") a='<div class="btn-row"><button class="btn btn-ghost" id="ia-resend">Send it again</button><button class="btn btn-ghost" id="ia-pdf">Save the PDF</button></div><div style="text-align:center;margin-top:6px"><button class="link-btn" id="ia-reopen">Reopen to fix a mistake</button></div>';
+  else a='<button class="btn btn-ghost" id="ia-pdf">Save the PDF</button>';
+  $("invActions").innerHTML=a;
+  if($("ia-pdf")) $("ia-pdf").onclick=()=>savePdf(inv);
+  if($("ia-submit")) $("ia-submit").onclick=()=>openSend(inv);
+  if($("ia-resend")) $("ia-resend").onclick=()=>openSend(inv);
+  if($("ia-reopen")){ let sure=false; $("ia-reopen").onclick=async()=>{ if(!sure){ sure=true; $("ia-reopen").textContent="Tap again to reopen. You will need to submit it again."; return; }
+    await delRec("sent",p.key); S.revs[p.key]=(inv.sent.rev||0)+1; saveS(); await audit("invoice-reopened",inv.number); await refresh(); toast("Invoice reopened"); renderAll(); renderInvoice(); }; }
+}
+
+/* ---------- plain-text copy (email body) ---------- */
+function invoiceText(inv){
+  const p=inv.p, t=inv.t, L=[];
+  L.push("INVOICE "+inv.number, "");
+  L.push("From:        "+inv.from);
+  L.push("Bill to:     "+BILL_TO.name+", "+BILL_TO.attn);
+  L.push("Pay period:  "+pLong(p.start)+" to "+pLong(p.end));
+  L.push("Pay date:    "+pLong(p.payday), "");
+  L.push("DAILY DETAIL");
+  inv.list.forEach(e=>{
+    let top=dowOf(e.date)+" "+pShort(e.date)+markOf(e)+":  "+hrs(e.hours)+" hrs";
+    if(inv.hasDrive) top+=",  "+mi(e.miles)+" mi,  tolls "+money(tollsOf(e));
+    L.push(top);
+    if(e.kind==="drive") L.push("    "+fmtClock(e.start)+" - "+fmtClock(e.end)+", first stop "+locName(e.loc)+", odometer "+odo(e.odoStart)+" - "+odo(e.odoEnd)+(num(e.commute)?", less "+mi(e.commute)+" mi home to first stop":""));
+    else if(e.kind==="work") L.push("    "+fmtClock(e.start)+" - "+fmtClock(e.end)+", "+(e.task||"Work"));
+    if((e.stops||[]).length) L.push("    Delivered to: "+stopsText(e));
+    if(e.notes) L.push("    Note: "+e.notes);
+  });
+  L.push("", "SUMMARY");
+  L.push("  Hours:  "+hrs(t.hours)+" x "+money(inv.rates.hour)+" = "+money(t.hourPay));
+  if(inv.hasDrive){ L.push("  Miles:  "+mi(t.miles)+" x $"+num(inv.rates.mile).toFixed(3)+" = "+money(t.milePay)); L.push("  Tolls (at cost): "+money(t.tolls)); }
+  L.push("  ------------------------------", "  TOTAL DUE: "+money(t.total));
+  if(inv.bank){ L.push("", "DIRECT DEPOSIT SETUP (this invoice only)", "  Name on account: "+inv.bank.name, "  Bank: "+inv.bank.bank, "  Account type: "+inv.bank.type, "  Routing number: "+inv.bank.routing, "  Account number: "+inv.bank.account); }
+  const n=noteLines(inv); if(n.length){ L.push(""); n.forEach(x=>L.push(x)); }
+  L.push("", "Sent from MileMate");
+  return L.join("\n");
+}
+
+/* ---------- PDF ---------- */
+const pdfReady = () => !!(window.jspdf && window.jspdf.jsPDF);
+function buildPdf(inv){
+  const d=new window.jspdf.jsPDF({unit:"pt",format:"letter"}), W=612, M=44, R=W-M, p=inv.p, t=inv.t;
+  const ink=[12,19,48], mut=[114,122,147], blue=[28,52,214], line=[226,229,240];
+  const T=(s,x,y,o)=>d.text(String(s),x,y,o||{});
+  const font=(b,sz,c)=>{ d.setFont("helvetica",b?"bold":"normal"); d.setFontSize(sz); d.setTextColor.apply(d,c||ink); };
+  let y=58;
+  font(1,26,blue); T("INVOICE",M,y);
+  font(0,9,mut); T("Invoice no.",R-150,y-14); font(1,10.5); T(inv.number,R,y-14,{align:"right"});
+  font(0,9,mut); T("Date",R-150,y); font(1,10.5); T(new Date(inv.sent?inv.sent.ts:Date.now()).toLocaleDateString("en-US"),R,y,{align:"right"});
+  y+=16; d.setDrawColor.apply(d,blue); d.setLineWidth(2); d.line(M,y,R,y); d.setLineWidth(1); y+=26;
+  font(1,8,mut); T("FROM",M,y); T("BILL TO",W/2,y); y+=14;
+  font(1,11); T(inv.from,M,y); T(BILL_TO.name,W/2,y); y+=13;
+  font(0,9.5,mut); T(S.role==="driver"?"Delivery driver":"Hourly services",M,y); T(BILL_TO.attn,W/2,y);
+  BILL_TO.addr.forEach((l,i)=>T(l,W/2,y+12*(i+1))); y+=12*(BILL_TO.addr.length+1)+12;
+  d.setFillColor(241,244,255); d.roundedRect(M,y,R-M,38,6,6,"F");
+  font(1,7.5,mut); T("PAY PERIOD",M+14,y+14); T("PAY DATE",W/2,y+14);
+  font(1,11); T(pLong(p.start)+"  to  "+pLong(p.end),M+14,y+28); T(pLong(p.payday),W/2+0,y+28); y+=58;
+  // table
+  const drive=inv.hasDrive;
+  const cx = drive ? {date:M, time:M+70, det:M+164, odo:M+266, less:R-152, hrs:R-104, mi:R-54, toll:R}
+                   : {date:M, time:M+80, det:M+200, hrs:R};
+  const head=()=>{ font(1,7.5,mut); T("DATE",cx.date,y); T("TIME",cx.time,y); T(drive?"FIRST STOP":"TASK",cx.det,y);
+    if(drive){ T("ODOMETER",cx.odo,y); T("FROM HOME",cx.less,y,{align:"right"}); T("MILES",cx.mi,y,{align:"right"}); T("TOLLS",cx.toll,y,{align:"right"}); }
+    T("HOURS",cx.hrs,y,{align:"right"}); y+=7; d.setDrawColor.apply(d,line); d.line(M,y,R,y); y+=14; };
+  head();
+  inv.list.forEach(e=>{
+    if(y>706){ d.addPage(); y=58; head(); }
+    font(1,9); T(dowOf(e.date)+" "+pShort(e.date)+markOf(e),cx.date,y);
+    font(0,9.5); const timed=e.kind==="drive"||e.kind==="work";
+    T(timed?fmtClock(e.start)+" - "+fmtClock(e.end):"By hand",cx.time,y);
+    const det=e.kind==="drive"?((LOCATIONS.find(l=>l.id===e.loc)||{}).short||locName(e.loc)):e.kind==="work"?(e.task||"Work"):"";
+    T(d.splitTextToSize(det,drive?98:R-cx.det-60)[0]||"",cx.det,y);
+    if(drive){ T(e.kind==="drive"?odo(e.odoStart)+" - "+odo(e.odoEnd):"",cx.odo,y); T(num(e.commute)?"-"+mi(e.commute):"",cx.less,y,{align:"right"}); T(num(e.miles)?mi(e.miles):"",cx.mi,y,{align:"right"}); T(tollsOf(e)?money(tollsOf(e)):"",cx.toll,y,{align:"right"}); }
+    font(1,9.5); T(hrs(e.hours),cx.hrs,y,{align:"right"});
+    if((e.stops||[]).length){ y+=11; font(0,8,mut); T(d.splitTextToSize("Delivered to: "+stopsText(e),R-cx.time)[0],cx.time,y); }
+    if(e.notes){ y+=11; font(0,8,mut); T(d.splitTextToSize(e.notes,R-cx.time)[0],cx.time,y); }
+    y+=9; d.setDrawColor(240,242,248); d.line(M,y,R,y); y+=13;
+  });
+  if(!inv.list.length){ font(0,10,mut); T("No days logged in this pay period.",M,y); y+=20; }
+  const need=h=>{ if(y+h>740){ d.addPage(); y=58; } };
+  need(drive?130:96);
+  // summary
+  y+=8; const sx=R-270;
+  const ln=(a,b,c)=>{ font(0,10,mut); T(a,sx,y); T(b,R-96,y,{align:"right"}); font(1,10.5); T(c,R,y,{align:"right"}); y+=17; };
+  ln("Hours", hrs(t.hours)+" x "+money(inv.rates.hour), money(t.hourPay));
+  if(drive){ ln("Miles", mi(t.miles)+" x $"+num(inv.rates.mile).toFixed(3), money(t.milePay)); ln("Tolls","at cost",money(t.tolls)); }
+  y+=4; d.setFillColor(12,22,64); d.roundedRect(sx-14,y,R-sx+14,38,6,6,"F");
+  font(1,10,[197,206,255]); T("TOTAL DUE",sx,y+24); font(1,17,[182,245,0]); T(money(t.total),R-12,y+25,{align:"right"}); y+=58;
+  if(inv.bank){ need(110); d.setDrawColor.apply(d,blue); d.setLineDashPattern([4,3],0); d.roundedRect(M,y,R-M,92,6,6,"S"); d.setLineDashPattern([],0);
+    font(1,8,blue); T("DIRECT DEPOSIT SETUP (THIS INVOICE ONLY)",M+12,y+16); font(0,9.5);
+    [["Name on account",inv.bank.name],["Bank",inv.bank.bank],["Account type",inv.bank.type],["Routing number",inv.bank.routing],["Account number",inv.bank.account]]
+      .forEach((r,i)=>{ font(0,9.5,mut); T(r[0],M+12,y+32+i*12.5); font(1,9.5); T(r[1]||"",M+120,y+32+i*12.5); });
+    y+=106; }
+  need(noteLines(inv).length*11+40);
+  font(0,8,mut); noteLines(inv).forEach(n=>{ d.splitTextToSize(n,R-M).forEach(l=>{ T(l,M,y); y+=11; }); });
+  y+=8; font(0,9); T("I certify that the hours, miles and tolls on this invoice are accurate.",M,y); y+=14; font(1,9.5); T(inv.from,M,y);
+  const pages=d.getNumberOfPages(); for(let i=1;i<=pages;i++){ d.setPage(i); font(0,7.5,mut); T("MileMate  ·  "+inv.number+"  ·  page "+i+" of "+pages,M,770); }
+  return d;
+}
+function savePdf(inv){ if(!pdfReady()){ toast("The PDF tool needs one online load first. Connect and reopen the app."); return; } buildPdf(inv).save(inv.number+".pdf"); toast("PDF saved"); }
+function canShareFiles(){ try{ return !!(navigator.canShare && navigator.canShare({files:[new File(["x"],"t.pdf",{type:"application/pdf"})]})); }catch(e){ return false; } }
+
+/* ---------- send + confirm ---------- */
+function openSend(inv){
+  if(!S.driver){ toast("Add your name first"); go("setup"); return; }
+  const subj="Invoice "+inv.number+" - "+S.driver+" - pay date "+pShort(inv.p.payday);
+  const body=invoiceText(inv), share=pdfReady()&&canShareFiles(), done=inv.st==="submitted";
+  sheet('<h3>Send invoice</h3><div class="sub">'+esc(inv.number)+' · <b>'+money(inv.t.total)+'</b> · goes to <b>'+esc(BILL_TO.email)+'</b></div>'+
+    '<ol class="steps"><li><div><b>Send it.</b> Pick whichever works on your phone.</div></li></ol>'+
+    '<button class="btn btn-blue" id="s-mail">✉ Email it</button><div class="gap"></div>'+
+    (share?'<button class="btn btn-ghost" id="s-share">Share the PDF (attaches the file)</button><div class="gap"></div>':"")+
+    '<div class="btn-row"><button class="btn btn-ghost" id="s-gmail">Use Gmail</button><button class="btn btn-ghost" id="s-copy">Copy text</button></div>'+
+    (done?'<div class="gap"></div><button class="btn btn-ghost" id="s-close">Done</button>':
+      '<div class="divider"></div><ol class="steps" start="2" style="counter-reset:s 1"><li><div><b>Then tell MileMate it went out.</b> This locks the pay period.</div></li></ol>'+
+      '<button class="btn btn-primary" id="s-done">✓ I sent it</button><div class="gap"></div><button class="btn btn-ghost" id="s-close">Not yet</button>'));
+  $("s-mail").onclick=()=>{ window.location.href="mailto:"+encodeURIComponent(BILL_TO.email)+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body); };
+  $("s-gmail").onclick=()=>{ window.open("https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(BILL_TO.email)+"&su="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body),"_blank"); };
+  $("s-copy").onclick=()=>{ navigator.clipboard.writeText("To: "+BILL_TO.email+"\nSubject: "+subj+"\n\n"+body).then(()=>toast("Copied. Paste it into an email to "+BILL_TO.email),()=>toast("Copy is blocked on this phone")); };
+  if(share) $("s-share").onclick=()=>{
+    const file=new File([buildPdf(inv).output("blob")], inv.number+".pdf", {type:"application/pdf"});
+    try{ navigator.clipboard.writeText(BILL_TO.email); }catch(e){}
+    navigator.share({ files:[file], title:subj, text:"Invoice "+inv.number+" from "+S.driver+". Send to "+BILL_TO.email }).catch(()=>{});
+    toast("Choose Mail, then send to "+BILL_TO.email+" (address copied)");
+  };
+  $("s-close").onclick=closeSheet;
+  if(!done) $("s-done").onclick=async()=>{
+    const rec={ key:inv.p.key, number:inv.number, ts:new Date().toISOString(), rev:S.revs[inv.p.key]||0, hourRate:inv.rates.hour, mileRate:inv.rates.mile,
+      hours:inv.t.hours, miles:inv.t.miles, tolls:inv.t.tolls, total:inv.t.total, payday:inv.p.payday };
+    await putRec("sent",rec); await audit("invoice-submitted", inv.number+" "+money(inv.t.total));
+    if(inv.bank){ S.bankOnInvoice=false; saveS(); await audit("bank-info","sent on "+inv.number+"; hidden on future invoices"); }
+    await refresh(); closeSheet(); toast("Submitted. You are paid "+pMid(inv.p.payday)); renderAll(); renderInvoice();
+  };
+}
+
+/* ============================================================
+   Install
+   ============================================================ */
+let deferredInstall=null;
+const standalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone===true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredInstall=e; renderInstall(); });
+window.addEventListener("appinstalled",()=>{ deferredInstall=null; toast("MileMate is installed. Open it from your home screen."); renderInstall(); });
+async function doInstall(){
+  if(deferredInstall){ deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall=null; renderInstall(); return; }
+  if(isIOS()){
+    const safari=!/crios|fxios|edgios|gsa\/|fban|fbav|instagram/i.test(navigator.userAgent);
+    sheet('<h3>Add MileMate to your iPhone</h3><div class="sub">Apple does not allow a one-tap install, so it takes three taps.</div><ol class="steps">'+
+      (safari?"":'<li><div>First open this page in <b>Safari</b>.</div></li>')+
+      '<li><div>Tap the <b>Share</b> button <b>⬆︎</b> (the square with an arrow). It may be under the <b>•••</b> menu.</div></li>'+
+      '<li><div>Scroll down and tap <b>Add to Home Screen</b>.</div></li>'+
+      '<li><div>Tap <b>Add</b>. MileMate is now an app on your home screen.</div></li></ol><button class="btn btn-primary" id="i-ok">Got it</button>');
+    $("i-ok").onclick=closeSheet; return;
+  }
+  sheet('<h3>Install MileMate</h3><div class="sub">Your browser did not offer the one-tap install.</div><ol class="steps"><li><div>Open this page in <b>Chrome</b>.</div></li><li><div>Tap the <b>⋮</b> menu, then <b>Add to Home screen</b> or <b>Install app</b>.</div></li></ol><button class="btn btn-primary" id="i-ok">Got it</button>');
+  $("i-ok").onclick=closeSheet;
+}
+function renderInstall(){
+  const label=deferredInstall?"Install MileMate":isIOS()?"Add MileMate to my iPhone":"How to install";
+  if(standalone()){ $("installBox").innerHTML=""; $("installSetup").innerHTML='<p class="lead" style="margin:0">✓ MileMate is installed on this phone.</p>'; return; }
+  $("installSetup").innerHTML='<button class="btn btn-blue" id="inst2">'+label+'</button>'; $("inst2").onclick=doInstall;
+  if(S.installHide){ $("installBox").innerHTML=""; return; }
+  $("installBox").innerHTML='<div class="banner install"><span class="em">📲</span><div style="flex:1"><b>Put MileMate on your home screen</b><p>It opens like an app and keeps your records safer.</p><button class="btn btn-blue btn-sm" id="inst1">'+label+'</button></div><button class="x" id="instX" aria-label="Hide">×</button></div>';
+  $("inst1").onclick=doInstall; $("instX").onclick=()=>{ S.installHide=true; saveS(); renderInstall(); };
+}
+
+/* ============================================================
+   Setup
+   ============================================================ */
+function openWelcome(){
+  let role=S.role||"";
+  sheet('<h3>Welcome to MileMate</h3><div class="sub">Two quick things and you are ready.</div>'+
+    '<div class="field"><label>Your full name</label><input class="input" id="w-name" autocapitalize="words" value="'+esc(S.driver)+'" placeholder="First and last name"></div>'+
+    '<div class="lbl">What do you do?</div><div class="choices" id="w-role">'+
+      '<button class="choice" data-role="driver"><span class="ic">🚚</span><div>I make deliveries<span>Hours, miles and tolls</span></div></button>'+
+      '<button class="choice" data-role="hourly"><span class="ic">🕒</span><div>I don’t drive<span>Hours only</span></div></button></div>'+
+    '<div class="field"><label>Your hourly rate</label><div class="ig"><span class="pre">$</span><input class="input" id="w-rate" inputmode="decimal" value="'+esc(S.hourRate||"")+'"></div></div>'+
+    '<button class="btn btn-primary bigbtn" id="w-go">Start using MileMate</button>');
+  const paint=()=>$("w-role").querySelectorAll(".choice").forEach(b=>b.classList.toggle("on",b.dataset.role===role)); paint();
+  $("w-role").querySelectorAll(".choice").forEach(b=>b.onclick=()=>{ role=b.dataset.role; paint(); });
+  $("w-go").onclick=()=>{
+    const name=$("w-name").value.trim(); if(!name){ toast("Type your name"); return; } if(!role){ toast("Tap what you do"); return; }
+    const rate=num($("w-rate").value); if(!(rate>0)){ toast("Enter your hourly rate"); return; }
+    S.driver=name; S.role=role; S.hourRate=rate; saveS(); audit("setup",name+", "+role+", $"+rate+"/hr"); closeSheet(); renderAll();
+    if(role==="driver" && !S.home) openHome();
+  };
+}
+function validRouting(r){ if(!/^\d{9}$/.test(r)) return false; const d=r.split("").map(Number); return (3*(d[0]+d[3]+d[6])+7*(d[1]+d[4]+d[7])+(d[2]+d[5]+d[8]))%10===0; }
+function checkRouting(){ const r=$("sRouting").value.trim(); $("routingMsg").innerHTML=!r?"":validRouting(r)?'<span style="color:var(--good)">✓ Routing number looks valid</span>':'<span style="color:var(--danger)">That does not look like a valid 9-digit routing number</span>'; }
+let setupRole="";
+function renderSetup(){
+  $("sName").value=S.driver; $("sHour").value=S.hourRate; $("sMile").value=S.mileRate; setupRole=S.role;
+  const paint=()=>{ $("sRole").querySelectorAll(".choice").forEach(b=>b.classList.toggle("on",b.dataset.role===setupRole)); $("sMileWrap").classList.toggle("hide",setupRole!=="driver"); };
+  $("sRole").querySelectorAll(".choice").forEach(b=>b.onclick=()=>{ setupRole=b.dataset.role; paint(); }); paint();
+  $("taskList").innerHTML=S.tasks.map((t,i)=>'<span class="tasktag">'+esc(t)+'<button data-del="'+i+'" aria-label="Remove">×</button></span>').join("");
+  $("taskList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ S.tasks.splice(+b.dataset.del,1); if(!S.tasks.length) S.tasks=["Other"]; saveS(); renderSetup(); });
+  $("sAcctName").value=S.acctName; $("sBankName").value=S.bankName; $("sRouting").value=S.routing; $("sAccount").value=S.account; $("sAcctType").value=S.acctType; $("sBankOn").checked=!!S.bankOnInvoice;
+  checkRouting(); renderInstall();
+  $("homeCard").classList.toggle("hide", S.role!=="driver");
+  $("homeBtn").textContent=S.home?"Change my home address or miles":"Set my home address";
+  $("homeInfo").innerHTML=S.home ? '<div class="small" style="margin-bottom:6px">'+esc(S.home)+'</div>'+LOCATIONS.map(l=>{ const c=commuteOf(l.id);
+      return '<div class="crow"><div class="cn">'+esc(l.name)+'<span>'+(c==null?"Not set":S.commuteSrc[l.id]==="auto"?"Calculated":"Typed in")+'</span></div><b class="v">'+(c==null?"—":mi(c)+" mi")+'</b></div>'; }).join("")
+    : '<div class="small">Not set yet. You will be asked the first time you start your day.</div>';
+  getAll("audit").then(a=>{ a.sort((x,y)=>x.ts<y.ts?1:-1);
+    $("auditLog").innerHTML=a.slice(0,80).map(r=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)"><b>'+new Date(r.ts).toLocaleString()+'</b> · '+esc(r.action)+'<br>'+esc(r.detail||"")+'</div>').join("")||"No activity yet.";
+    $("storeStat").textContent=ENTRIES.length+" days stored on this phone · MileMate v"+APP_VERSION; });
+}
+function download(name,text,type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500); }
+function exportCsv(){
+  const rows=[["worker","date","day","pay_period_start","pay_period_end","pay_day","invoice","type","clock_in","clock_out","hours","start_location","delivery_stops","task","odometer_start","odometer_end","home_to_first_stop_miles_removed","home_miles_source","clocked_in_at_first_stop","trip_home_miles_removed","paid_miles","tolls","manual","edited","adjusted","notes"]];
+  ENTRIES.forEach(e=>{ const p=periodFor(e.date), f=e.flags||{};
+    rows.push([S.driver,e.date,dowOf(e.date),p.start,p.end,p.payday,SENT[p.key]?SENT[p.key].number:"",e.kind||"legacy",e.start?fmtClock(e.start):"",e.end?fmtClock(e.end):"",hrs(e.hours),
+      e.loc?locName(e.loc):"",stopsText(e),e.task||"",e.odoStart||"",e.odoEnd||"",e.commute||"",num(e.commute)?(e.commuteSrc==="auto"?"calculated":"typed in"):"",e.atStop?"yes":"",e.homeDeduct||"",num(e.miles),tollsOf(e),(f.manual||!e.kind)?"yes":"",f.edited?"yes":"",f.adjusted?"yes":"",(e.notes||"").replace(/\n/g," ")]); });
+  download("milemate-"+todayYMD()+".csv", rows.map(r=>r.map(c=>{ const s=String(c==null?"":c); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(",")).join("\n"), "text/csv"); toast("CSV exported");
+}
+
+/* ============================================================
+   Navigation + boot
+   ============================================================ */
+function go(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active")); $("view-"+name).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active", b.dataset.go===name || (name==="invoice"&&b.dataset.go==="periods")));
+  window.scrollTo(0,0);
+  if(name==="days") renderDays(); if(name==="periods") renderPeriods(); if(name==="setup") renderSetup();
+}
+function renderAll(){ renderWho(); renderHome(); $("taskCard").classList.remove("hide");
+  if($("view-days").classList.contains("active")) renderDays(); if($("view-periods").classList.contains("active")) renderPeriods(); }
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("clockBtn").onclick=()=> SHIFT ? openStop() : openStart();
+$("stopBtn").onclick=openStops;
+$("goCur").onclick=()=>openInvoice(periodFor(todayYMD()));
+$("addDay").onclick=()=>openEdit(null);
+$("addOld").onclick=()=>openEdit(null,{fromOld:true});
+$("homeBtn").onclick=()=>openHome();
+$("invBack").onclick=()=>go("periods");
+$("saveSetup").onclick=()=>{
+  const name=$("sName").value.trim(); if(!name){ toast("Type your name"); return; } if(!setupRole){ toast("Tap what you do"); return; }
+  S.driver=name; S.role=setupRole; S.hourRate=num($("sHour").value); if(num($("sMile").value)>0) S.mileRate=num($("sMile").value);
+  saveS(); audit("setup",name+", "+S.role+", $"+S.hourRate+"/hr, $"+S.mileRate+"/mi"); toast("Saved"); renderAll(); go("home");
+};
+$("addTask").onclick=()=>{ const v=$("newTask").value.trim(); if(v && !S.tasks.includes(v)){ S.tasks.push(v); saveS(); $("newTask").value=""; renderSetup(); } };
+$("sRouting").addEventListener("input",checkRouting);
+$("saveBank").onclick=()=>{ S.acctName=$("sAcctName").value.trim(); S.bankName=$("sBankName").value.trim(); S.routing=$("sRouting").value.replace(/\D/g,""); S.account=$("sAccount").value.replace(/\s/g,"");
+  S.acctType=$("sAcctType").value; S.bankOnInvoice=$("sBankOn").checked; saveS(); audit("bank-info","saved, account ending "+S.account.slice(-4));
+  toast(S.routing && !validRouting(S.routing) ? "Saved, but check that routing number" : "Direct deposit info saved"); };
+$("shareApp").onclick=()=>{ const url=location.origin+location.pathname;
+  if(navigator.share) navigator.share({title:"MileMate",text:"Open this link on your phone and tap Install:",url}).catch(()=>{});
+  else navigator.clipboard.writeText(url).then(()=>toast("Link copied")); };
+$("exportCsv").onclick=exportCsv;
+$("exportJson").onclick=async()=>{ download("milemate-backup-"+todayYMD()+".json", JSON.stringify({app:"MileMate",version:APP_VERSION,exported:new Date().toISOString(),settings:S,entries:ENTRIES,sent:await getAll("sent"),audit:await getAll("audit")},null,2), "application/json"); toast("Backup saved"); };
+$("restoreBtn").onclick=()=>$("restoreFile").click();
+$("restoreFile").onchange=async ev=>{ const f=ev.target.files[0]; if(!f) return;
+  try{ const data=JSON.parse(await f.text()); if(!Array.isArray(data.entries)) throw 0;
+    const have=new Set(ENTRIES.map(e=>e.id)); let n=0;
+    for(const e of data.entries){ if(e && e.id && e.date && !have.has(e.id)){ await putRec("entries",e); n++; } }
+    for(const s of (data.sent||[])){ if(s && s.key && s.number) await putRec("sent",s); }
+    if(!S.driver && data.settings){ ["driver","role","hourRate","mileRate","tasks","home","homeLabel","commute","commuteSrc"].forEach(k=>{ if(data.settings[k]!=null) S[k]=data.settings[k]; }); saveS(); }
+    await audit("restore",n+" days restored from "+f.name); await refresh(); toast(n+" days restored"); renderAll(); renderSetup();
+  }catch(e){ toast("That file is not a MileMate backup"); }
+  ev.target.value=""; };
+
+(async function init(){
+  try{ await openDB(); await refresh(); }catch(e){ toast("This phone is blocking storage. Turn off private browsing."); }
+  if(navigator.storage && navigator.storage.persist){ try{ navigator.storage.persist(); }catch(e){} }
+  renderAll();
+  setInterval(tick,1000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) renderAll(); });
+  if(!S.driver || !S.role) openWelcome();
+  if("serviceWorker" in navigator){
+    const had=!!navigator.serviceWorker.controller; let reloaded=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(had && !reloaded && !SHIFT_SHEET_OPEN()){ reloaded=true; location.reload(); } });
+    navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+  }
+})();
+function SHIFT_SHEET_OPEN(){ return $("scrim").classList.contains("show"); }
+</script>
+</body>
+</html>
